@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+output/
+assets/
+face_debug/
+backend/models/
+*.part.mp4
+.env
+credentials*.json
+token*.json
+client_secret*.json

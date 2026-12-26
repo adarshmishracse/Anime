@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Anime Studio - Episode &amp; Shorts Generator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <!-- Header -->
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
+      <div class="text-2xl font-black tracking-tight"><span class="text-pink-500">Anime</span>Studio <span class="text-xs font-semibold text-slate-400 align-middle">Episode + Shorts</span></div>
+      <nav class="flex gap-1 ml-4" id="tabs">
+        <button data-tab="assets" class="tab-btn active">1. Assets</button>
+        <button data-tab="cast" class="tab-btn">2. Cast</button>
+        <button data-tab="script" class="tab-btn">3. Script</button>
+        <button data-tab="render" class="tab-btn">4. Render</button>
+      </nav>
+      <div class="ml-auto flex items-center gap-2">
+        <span id="driveStatus" class="pill bg-slate-800 text-slate-400">Drive: not connected</span>
+        <button id="btnConnectDrive" class="btn-secondary">Connect Drive</button>
+        <button id="btnSettings" class="btn-secondary">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div id="setupBanner" class="hidden mb-6 rounded-xl border border-amber-600/50 bg-amber-900/20 p-4 text-amber-200 text-sm">
+      First run: open <b>Settings</b> and enter your GitHub token, repository and Google OAuth Client ID + Drive root folder ID.
+    </div>
+
+    <!-- ASSETS -->
+    <section id="tab-assets" class="tab-panel">
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="card">
+          <h3 class="card-title">Characters <span class="hint">transparent PNG, name = filename</span></h3>
+          <label class="dropzone" data-kind="characters">
+            <input type="file" accept="image/png,image/webp" multiple class="hidden" />
+            <div class="text-3xl">🧑‍🎤</div><div>Drop <b>Hero.png</b> + poses <b>Hero_fight.png</b>, <b>Hero_sad.png</b>...</div>
+          </label>
+          <ul id="list-characters" class="asset-list"></ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Backgrounds &amp; action shots <span class="hint">BG: name / Shot: name</span></h3>
+          <label class="dropzone" data-kind="backgrounds">
+            <input type="file" accept="image/*" multiple class="hidden" />
+            <div class="text-3xl">🏞️</div><div>Drop <b>Forest.jpg</b>, action shots like <b>Hero_slash.jpg</b>...</div>
+          </label>
+          <ul id="list-backgrounds" class="asset-list"></ul>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Music &amp; Songs <span class="hint">royalty-free BGM, OP/ED</span></h3>
+          <label class="dropzone" data-kind="audio">
+            <input type="file" accept="audio/*,video/mp4" multiple class="hidden" />
+            <div class="text-3xl">🎵</div><div>Drop <b>OP_Song.mp3</b>, <b>ED_Song.mp4</b>, BGM...</div>
+          </label>
+          <ul id="list-audio" class="asset-list"></ul>
+        </div>
+      </div>
+      <div id="uploadQueue" class="mt-4 space-y-2"></div>
+      <div class="mt-4 flex gap-2">
+        <button id="btnRefreshAssets" class="btn-secondary">Refresh asset list</button>
+        <span class="text-sm text-slate-400 self-center">Files go to Drive <code>/Assets/</code>. Missing assets are replaced by procedural placeholders during rendering.</span>
+      </div>
+    </section>
+
+    <!-- CAST -->
+    <section id="tab-cast" class="tab-panel hidden">
+      <div class="card">
+        <div class="flex items-center mb-3">
+          <h3 class="card-title mb-0">Voice cast &amp; character settings</h3>
+          <button id="btnSyncCast" class="btn-secondary ml-auto">Sync from assets + script</button>
+        </div>
+        <p class="text-sm text-slate-400 mb-3">Each character gets a distinct edge-tts neural voice. Pitch in Hz (e.g. -8Hz deeper), rate in % (e.g. +10% faster).</p>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="text-slate-400 text-left">
+              <tr><th class="p-2">Character</th><th class="p-2">Voice</th><th class="p-2">Pitch</th><th class="p-2">Rate</th><th class="p-2">Position</th><th class="p-2">Flip</th><th class="p-2">Aura</th><th class="p-2">Image</th><th></th></tr>
+            </thead>
+            <tbody id="castBody"></tbody>
+          </table>
+        </div>
+        <div class="mt-3 flex gap-2">
+          <input id="newCastName" class="input w-48" placeholder="New character name" />
+          <button id="btnAddCast" class="btn-secondary">Add</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCRIPT -->
+    <section id="tab-script" class="tab-panel hidden">
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 card">
+          <div class="flex flex-wrap gap-2 mb-3 items-center">
+            <h3 class="card-title mb-0">Episode script</h3>
+            <div class="ml-auto flex gap-2">
+              <button id="btnSample" class="btn-secondary">Load sample</button>
+              <button id="btnImportFile" class="btn-secondary">Import file</button>
+              <input id="scriptFile" type="file" accept=".txt,.json" class="hidden" />
+              <button id="btnShowJson" class="btn-secondary">View JSON</button>
+              <button id="btnValidate" class="btn-primary">Validate</button>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-4 gap-2 mb-3">
+            <input id="metaSeries" class="input" placeholder="Series name" />
+            <input id="metaEpisode" class="input" type="number" min="1" placeholder="Episode #" />
+            <input id="metaTitle" class="input sm:col-span-2" placeholder="Episode title" />
+            <select id="metaOp" class="input"><option value="">No OP song</option></select>
+            <select id="metaEd" class="input"><option value="">No ED song</option></select>
+            <select id="metaBgm" class="input sm:col-span-2" multiple size="2" title="Ctrl/Cmd+click for multiple BGM tracks"></select>
+            <label class="text-xs text-slate-400 flex items-center gap-2 sm:col-span-2">BGM level <input id="metaBgmVol" type="range" min="-34" max="-12" value="-22" class="flex-1" /><span id="metaBgmVolLabel">-22 dB</span></label>
+            <select id="metaParticles" class="input"><option value="dust">Default particles: dust</option><option value="embers">embers</option><option value="leaves">leaves</option><option value="sakura">sakura</option><option value="snow">snow</option><option value="rain">rain</option><option value="none">none</option></select>
+            <select id="metaShorts" class="input"><option value="auto">Shorts: auto (2-3)</option><option value="0">No Shorts</option><option value="1">1 Short</option><option value="2">2 Shorts</option><option value="3">3 Shorts</option></select>
+          </div>
+          <textarea id="scriptText" spellcheck="false" class="input font-mono text-xs h-[460px] w-full" placeholder='[Scene 1 | BG: Forest | Char: Hero | Expr: angry | Action: speed_lines | Voice: en-US-ChristopherNeural | Dialogue: "I won&#39;t forgive you!"]'></textarea>
+          <details class="mt-3 text-xs text-slate-400">
+            <summary class="cursor-pointer">Script format reference</summary>
+            <div class="mt-2 space-y-1">
+              <p><code>[Scene N | BG: name | Char: Name | Expr: neutral|angry|shocked|happy|smirk | Pose: fight | Move: attack | Shot: Hero_slash | Action: tags | Voice: edge-voice | Pitch: -5Hz | Rate: +10% | Pos: left|center|right | Aura: #hex | Particles: dust|embers|leaves|sakura|snow|rain|none | Short: true | Pause: 1.2 | Dialogue: "..."]</code></p>
+              <p>Action tags: <code>zoom_in, dramatic_zoom, camera_shake, speed_lines, aura_glow, pan_left, pan_right, flash, fight</code>. Moves: <code>enter_left, enter_right, exit_left, exit_right, walk_left, walk_right, jump, dash, attack, hit, dodge, float, power_up, turn, tilt, tilt_left, tilt_right, shake_head, lean_in, bounce, recoil, nod</code> (<code>attack</code> lunges at the nearest opponent, who is knocked back automatically). Characters also sway, tilt their heads and gesture on their own. <code>Pose: fight</code> switches the character to <code>Hero_fight.png</code> (stays until changed). <code>Shot: Hero_slash</code> shows a full-screen action illustration during that line. Use <code>Char: Narrator</code> for off-screen narration. Header lines: <code>Title:</code>, <code>Series:</code>, <code>Episode:</code>. A JSON script (<code>{"scenes":[...]}</code>) can also be pasted.</p>
+            </div>
+          </details>
+        </div>
+        <div class="card">
+          <h3 class="card-title">Validator &amp; estimate</h3>
+          <div class="grid grid-cols-2 gap-2 mb-4">
+            <div class="stat"><div class="stat-label">Runtime (est.)</div><div id="statRuntime" class="stat-value">-</div></div>
+            <div class="stat"><div class="stat-label">Shorts (est.)</div><div id="statShorts" class="stat-value">-</div></div>
+            <div class="stat"><div class="stat-label">Scenes</div><div id="statScenes" class="stat-value">-</div></div>
+            <div class="stat"><div class="stat-label">Lines</div><div id="statLines" class="stat-value">-</div></div>
+          </div>
+          <div class="h-2 bg-slate-800 rounded mb-1 overflow-hidden"><div id="runtimeBar" class="h-full bg-pink-500" style="width:0%"></div></div>
+          <div class="text-xs text-slate-500 mb-4">20 minute cap (excluding OP/ED)</div>
+          <div id="validationOut" class="space-y-1 text-sm max-h-[420px] overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RENDER -->
+    <section id="tab-render" class="tab-panel hidden">
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 card">
+          <h3 class="card-title">Cloud render</h3>
+          <p class="text-sm text-slate-400 mb-4">Uploads the episode JSON to Drive <code>/Episode_Input/</code> and starts the GitHub Actions workflow. Rendering runs on GitHub's free runners; nothing runs on your laptop.</p>
+          <button id="btnGenerate" class="btn-primary text-lg px-6 py-3">Generate Full Episode + Shorts</button>
+          <div id="renderLog" class="mt-4 space-y-1 text-sm font-mono"></div>
+          <div id="runTracker" class="mt-4 hidden">
+            <div class="flex items-center gap-3">
+              <span id="runBadge" class="pill bg-slate-700">queued</span>
+              <a id="runLink" target="_blank" rel="noopener" class="text-pink-400 underline">Open workflow run</a>
+              <span id="runElapsed" class="text-slate-500 text-sm"></span>
+            </div>
+            <ol id="runSteps" class="mt-3 space-y-1 text-sm"></ol>
+          </div>
+        </div>
+        <div class="card">
+          <div class="flex items-center mb-2"><h3 class="card-title mb-0">Recent runs</h3><button id="btnRefreshRuns" class="btn-secondary ml-auto text-xs">Refresh</button></div>
+          <ul id="recentRuns" class="space-y-1 text-sm mb-4"></ul>
+          <div class="flex items-center mb-2"><h3 class="card-title mb-0">Outputs on Drive</h3><button id="btnRefreshOutputs" class="btn-secondary ml-auto text-xs">Refresh</button></div>
+          <div class="text-xs text-slate-400 mb-1">Episodes</div>
+          <ul id="outEpisodes" class="asset-list mb-3"></ul>
+          <div class="text-xs text-slate-400 mb-1">Shorts</div>
+          <ul id="outShorts" class="asset-list mb-3"></ul>
+          <div class="text-xs text-slate-400 mb-1">Queue (Episode_Input)</div>
+          <ul id="outQueue" class="asset-list"></ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings modal -->
+  <div id="settingsModal" class="fixed inset-0 bg-black/70 z-40 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center mb-4"><h2 class="text-xl font-bold">Settings</h2><button id="btnCloseSettings" class="ml-auto text-slate-400 hover:text-white text-2xl leading-none">&times;</button></div>
+      <div class="grid sm:grid-cols-2 gap-3 text-sm">
+        <label class="sm:col-span-2">GitHub Personal Access Token <span class="hint">(fine-grained, this repo only, Actions: Read &amp; write)</span><input id="setGhToken" type="password" class="input w-full mt-1" autocomplete="off" /></label>
+        <label>Repo owner<input id="setGhOwner" class="input w-full mt-1" placeholder="your-github-username" /></label>
+        <label>Repo name<input id="setGhRepo" class="input w-full mt-1" placeholder="anime-studio" /></label>
+        <label>Branch<input id="setGhBranch" class="input w-full mt-1" value="main" /></label>
+        <label>Workflow file<input id="setGhWorkflow" class="input w-full mt-1" value="render_anime.yml" /></label>
+        <label class="sm:col-span-2">Google OAuth Client ID <span class="hint">(Web application client)</span><input id="setClientId" class="input w-full mt-1" placeholder="1234-abc.apps.googleusercontent.com" /></label>
+        <label class="sm:col-span-2">Drive root folder ID <span class="hint">(the ID part of the folder URL)</span><input id="setRootId" class="input w-full mt-1" /></label>
+        <div class="sm:col-span-2">
+          <button id="btnInitFolders" class="btn-secondary">Create / detect Drive folders</button>
+          <pre id="folderIds" class="mt-2 text-xs text-slate-400 bg-slate-950 rounded p-2 overflow-x-auto"></pre>
+        </div>
+      </div>
+      <p class="text-xs text-slate-500 mt-4">Everything is stored only in this browser's localStorage. Use a fine-grained token limited to this repository. Clear it with the button below on shared computers.</p>
+      <div class="mt-4 flex gap-2">
+        <button id="btnSaveSettings" class="btn-primary">Save</button>
+        <button id="btnClearSettings" class="btn-danger">Clear all stored data</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON modal -->
+  <div id="jsonModal" class="fixed inset-0 bg-black/70 z-40 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl p-6">
+      <div class="flex items-center mb-3"><h2 class="text-xl font-bold">Episode JSON</h2>
+        <button id="btnCopyJson" class="btn-secondary ml-auto mr-2">Copy</button>
+        <button id="btnDownloadJson" class="btn-secondary mr-2">Download</button>
+        <button id="btnCloseJson" class="text-slate-400 hover:text-white text-2xl leading-none">&times;</button></div>
+      <pre id="jsonOut" class="text-xs bg-slate-950 rounded p-3 max-h-[70vh] overflow-auto"></pre>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-sm"></div>
+  <script src="app.js"></script>
+</body>
+</html>

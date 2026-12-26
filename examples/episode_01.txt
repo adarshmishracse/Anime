@@ -1,0 +1,26 @@
+Title: The Crimson Oath
+Series: Blade of Dawn
+Episode: 1
+# OP: OP_Song.mp3
+# ED: ED_Song.mp3
+# BGM: battle_theme.mp3, calm_theme.mp3
+
+[Scene 1 | BG: Forest | Char: Narrator | Dialogue: "In a forest where the old gods still whisper, a young swordsman waits for his destiny." | Particles: leaves]
+[Scene 1 | BG: Forest | Char: Hero | Expr: neutral | Voice: en-US-AndrewNeural | Pos: left | Dialogue: "Master always said this place was quiet. Too quiet, today."]
+[Scene 1 | BG: Forest | Char: Hero | Expr: happy | Dialogue: "Still, it's a good day to train!"]
+
+[Scene 2 | BG: Forest | Char: Villain | Expr: smirk | Voice: en-US-ChristopherNeural | Pitch: -8Hz | Rate: -6% | Pos: right | Aura: #b44cff | Dialogue: "So you are the last student of the Dawn School."]
+[Scene 2 | BG: Forest | Char: Hero | Expr: shocked | Action: zoom_in | Dialogue: "Who are you? How do you know about my school?"]
+[Scene 2 | BG: Forest | Char: Villain | Expr: smirk | Action: aura_glow | Dialogue: "I am the one who burned it to the ground."]
+
+[Scene 3 | BG: Forest | Char: Hero | Expr: angry | Action: dramatic_zoom, speed_lines | Particles: embers | Dialogue: "You... I won't forgive you!"]
+[Scene 3 | BG: Forest | Char: Villain | Expr: angry | Action: aura_glow | Dialogue: "Then show me your rage, child!"]
+[Scene 3 | BG: Forest | Char: Hero | Expr: angry | Move: attack | Action: speed_lines, fight | Dialogue: "Dawn Blade, first form!"]
+[Scene 3 | BG: Forest | Char: Villain | Expr: shocked | Action: camera_shake, fight | Dialogue: "What? This power!"]
+[Scene 3 | BG: Forest | Char: Villain | Expr: angry | Move: jump | Dialogue: "Don't get cocky!"]
+[Scene 3 | BG: Forest | Char: Hero | Expr: shocked | Move: dodge | Dialogue: "Too slow!"]
+[Scene 3 | BG: Forest | Char: Hero | Expr: angry | Action: speed_lines, aura_glow, fight | Aura: #ffb347 | Dialogue: "This is for everyone you hurt!"]
+
+[Scene 4 | BG: Forest | Char: Villain | Expr: smirk | Action: zoom_in | Short: true | Dialogue: "Interesting. We will meet again, last student of Dawn."]
+[Scene 4 | BG: Forest | Char: Hero | Expr: neutral | Action: pan_left | Dialogue: "Next time, I'll be ready."]
+[Scene 4 | BG: Forest | Char: Narrator | Dialogue: "And so, the oath of crimson dawn began." | Pause: 1.5]
