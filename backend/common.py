@@ -151,6 +151,17 @@ BOLD_FONT_CANDIDATES = [
     "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
     "/Library/Fonts/Arial Bold.ttf",
 ]
+DEVANAGARI_FONT_CANDIDATES = [
+    "/usr/share/fonts/truetype/noto/NotoSansDevanagari-Bold.ttf",
+    "/usr/share/fonts/truetype/noto/NotoSansDevanagariUI-Bold.ttf",
+    "/usr/share/fonts/opentype/noto/NotoSansDevanagari-Bold.ttf",
+    "/usr/share/fonts/truetype/lohit-devanagari/Lohit-Devanagari.ttf",
+    "C:/Windows/Fonts/NirmalaB.ttf",
+    "C:/Windows/Fonts/Nirmala.ttc",
+    "C:/Windows/Fonts/Nirmala.ttf",
+    "/System/Library/Fonts/Supplemental/Devanagari Sangam MN.ttc",
+]
+DEVANAGARI_RE = re.compile("[\u0900-\u097F]")
 EMOJI_FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
     "/usr/share/fonts/noto/NotoColorEmoji.ttf",
@@ -179,8 +190,25 @@ def bold_font_path() -> Optional[str]:
     return None
 
 
+@functools.lru_cache(maxsize=1)
+def devanagari_font_path() -> Optional[str]:
+    env = os.environ.get("ANIME_FONT_HINDI")
+    if env and Path(env).exists():
+        return env
+    for c in DEVANAGARI_FONT_CANDIDATES:
+        if Path(c).exists():
+            return c
+    return None
+
+
 @functools.lru_cache(maxsize=64)
-def get_font(size: int) -> ImageFont.FreeTypeFont:
+def get_font(size: int, devanagari: bool = False) -> ImageFont.FreeTypeFont:
+    """Bold UI font. devanagari=True picks a Hindi-capable font (Noto Sans Devanagari covers Latin too)."""
+    if devanagari:
+        dpath = devanagari_font_path()
+        if dpath:
+            return ImageFont.truetype(dpath, size)
+        log.warning("No Devanagari font found; Hindi text may render as boxes (install fonts-noto-core)")
     path = bold_font_path()
     if path:
         return ImageFont.truetype(path, size)
@@ -266,8 +294,8 @@ def wrap_text(text: str, font: ImageFont.FreeTypeFont, size: int, max_width: Opt
 def render_text_rgba(text: str, size: int, fill=(255, 255, 255, 255), stroke_fill=(0, 0, 0, 255),
                      stroke_width: int = 6, max_width: Optional[int] = None, line_spacing: float = 1.18,
                      shadow: int = 0) -> Image.Image:
-    """Render (multi-line, emoji-aware) outlined text into a tight RGBA image."""
-    font = get_font(size)
+    """Render (multi-line, emoji- and Hindi-aware) outlined text into a tight RGBA image."""
+    font = get_font(size, devanagari=bool(DEVANAGARI_RE.search(text)))
     lines = wrap_text(text, font, size, max_width)
     line_h = int(size * line_spacing)
     widths = [_run_width(font, split_emoji_runs(l), size) for l in lines]
