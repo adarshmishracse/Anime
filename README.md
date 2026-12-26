@@ -5,7 +5,7 @@ Write a script in the browser and click **Generate**. GitHub Actions then render
 It needs no GPU and no paid servers, and nothing renders on your laptop.
 
 ```
-Cloudflare Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Input/
+GitHub Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Input/
         │                                         ▲          │
         └──workflow_dispatch──► GitHub Actions ───┘  downloads assets, renders,
                                 (backend/*.py + FFmpeg)    uploads to /Completed_Episodes/ + /Completed_Shorts/
@@ -23,7 +23,7 @@ Cloudflare Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_
 | `backend/episode_schema.py`, `common.py` | Script parser/validator and shared FFmpeg/text helpers |
 | `backend/get_refresh_token.py` | One-time helper that creates the Drive refresh token |
 | `.github/workflows/render_anime.yml` | The render job (`workflow_dispatch` / `repository_dispatch`) |
-| Cloudflare Pages | Serves `frontend/` at anime.anxra.in (no workflow needed) |
+| `.github/workflows/pages.yml` | Publishes `frontend/` to GitHub Pages (anime.anxra.in) |
 
 ---
 
@@ -70,12 +70,14 @@ In the repo, go to **Settings → Secrets and variables → Actions → New repo
 
 Optional: under the **Variables** tab, add `AUTO_PRUNE_OLD` = `true` to delete the oldest renders automatically when Drive is full.
 
-### 5. Host the dashboard on Cloudflare Pages (3 min, free)
-1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, then pick this repository.
-2. Build settings: Framework preset **None**, Build command **empty**, Build output directory **`frontend`** → **Save and Deploy**.
-3. Project → **Custom domains → Set up a custom domain** → `anime.anxra.in`. Cloudflare adds the DNS record automatically when the domain is on Cloudflare.
+### 5. Host the dashboard on GitHub Pages with your domain (5 min, free for public repos)
+1. Repo **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+2. **Actions → Deploy Studio Dashboard → Run workflow** (`pages.yml` also redeploys on every push to `frontend/`).
+3. **Settings → Pages → Custom domain**: `anime.anxra.in` → **Save**.
+4. At your DNS provider (Cloudflare for anxra.in), add a **CNAME** record: name `anime`, target `<you>.github.io`, proxy **DNS only (grey cloud)**.
+5. When GitHub shows the domain as verified (10–30 min), tick **Enforce HTTPS**.
 
-Every push to `main` redeploys the dashboard automatically. Use `https://anime.anxra.in` as the *Authorized JavaScript origin* in step 2.
+Use `https://anime.anxra.in` as the *Authorized JavaScript origin* in step 2.
 
 ### 6. Create a GitHub token for the dashboard (1 min)
 Go to **GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token**:
