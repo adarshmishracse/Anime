@@ -5,7 +5,7 @@ Write a script in the browser and click **Generate**. GitHub Actions then render
 It needs no GPU and no paid servers, and nothing renders on your laptop.
 
 ```
-GitHub Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Input/
+Cloudflare Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Input/
         │                                         ▲          │
         └──workflow_dispatch──► GitHub Actions ───┘  downloads assets, renders,
                                 (backend/*.py + FFmpeg)    uploads to /Completed_Episodes/ + /Completed_Shorts/
@@ -23,7 +23,7 @@ GitHub Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Inpu
 | `backend/episode_schema.py`, `common.py` | Script parser/validator and shared FFmpeg/text helpers |
 | `backend/get_refresh_token.py` | One-time helper that creates the Drive refresh token |
 | `.github/workflows/render_anime.yml` | The render job (`workflow_dispatch` / `repository_dispatch`) |
-| `.github/workflows/pages.yml` | Publishes `frontend/` to GitHub Pages |
+| Cloudflare Pages | Serves `frontend/` at anime.anxra.in (no workflow needed) |
 
 ---
 
@@ -45,7 +45,7 @@ GitHub Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Inpu
    Then click **Publish app** (set it to "In production"). In *Testing* mode, Google expires refresh tokens after 7 days and your renders would stop working.
    Google will say the app is unverified. That is fine for personal use: on the sign-in screen click *Advanced → Go to app*.
 3. Go to **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application**:
-   - **Authorized JavaScript origins:** `https://<you>.github.io` (and `http://localhost:8000` for local testing)
+   - **Authorized JavaScript origins:** `https://anime.anxra.in` (and `http://localhost:8000` for local testing)
    - **Authorized redirect URIs:** `http://127.0.0.1:8765/`
    - Copy the **Client ID** and **Client secret**.
 
@@ -70,9 +70,12 @@ In the repo, go to **Settings → Secrets and variables → Actions → New repo
 
 Optional: under the **Variables** tab, add `AUTO_PRUNE_OLD` = `true` to delete the oldest renders automatically when Drive is full.
 
-### 5. Turn on GitHub Pages (1 min)
-Go to **Settings → Pages → Build and deployment → Source: GitHub Actions**. The `pages.yml` workflow publishes the dashboard on every push to
-`frontend/`. To trigger it once by hand: **Actions → Deploy Studio Dashboard → Run workflow**. Your studio will be at `https://<you>.github.io/anime-studio/`.
+### 5. Host the dashboard on Cloudflare Pages (3 min, free)
+1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git**, then pick this repository.
+2. Build settings: Framework preset **None**, Build command **empty**, Build output directory **`frontend`** → **Save and Deploy**.
+3. Project → **Custom domains → Set up a custom domain** → `anime.anxra.in`. Cloudflare adds the DNS record automatically when the domain is on Cloudflare.
+
+Every push to `main` redeploys the dashboard automatically. Use `https://anime.anxra.in` as the *Authorized JavaScript origin* in step 2.
 
 ### 6. Create a GitHub token for the dashboard (1 min)
 Go to **GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token**:
@@ -80,7 +83,7 @@ Go to **GitHub → Settings → Developer settings → Fine-grained tokens → G
 - Permissions: **Actions: Read and write** (Metadata: Read is added automatically)
 
 ### 7. Configure the dashboard (1 min)
-Open the Pages URL, click **Settings**, and enter the token, owner, repo, branch `main`, the Google **Client ID** and the **Drive root folder ID**.
+Open https://anime.anxra.in, click **Settings**, and enter the token, owner, repo, branch `main`, the Google **Client ID** and the **Drive root folder ID**.
 Click **Create / detect Drive folders**, then **Save**, then **Connect Drive**.
 
 The token and settings live only in your browser's `localStorage`. Use **Clear all stored data** on shared computers.
@@ -165,6 +168,6 @@ To test the dashboard locally, run `cd frontend && python -m http.server 8000`.
 | `Service accounts have no Drive storage` | Use `GDRIVE_OAUTH_JSON` instead of a service account |
 | Dashboard `GitHub 404` | Wrong owner/repo, or the token was not given access to this repo |
 | Dashboard `GitHub 403` | The token is missing **Actions: Read and write** |
-| Google popup `origin_mismatch` | Add your exact Pages origin (`https://<you>.github.io`) to *Authorized JavaScript origins* |
+| Google popup `origin_mismatch` | Add `https://anime.anxra.in` to *Authorized JavaScript origins* |
 | Mouth or eyes drawn in the wrong place | Run the `face_animator.py` debug, then add a `face` override |
 | Render ran out of time | Split the episode, or keep `--workers` at the default on public repos (4 cores) |
