@@ -1,6 +1,6 @@
 # CPU-only, lightweight dependencies (Python 3.11). FFmpeg is installed by the workflow via apt.
 opencv-python-headless>=4.9,<5
-mediapipe==0.10.14
+mediapipe==0.10.21
 Pillow>=10.3
 numpy>=1.26,<2
 scipy>=1.11
