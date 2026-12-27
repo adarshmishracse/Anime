@@ -13,7 +13,7 @@ ACTION_TAGS = CAMERA_TAGS | VFX_TAGS
 PARTICLES = {"none", "dust", "embers", "leaves", "sakura", "snow", "rain"}
 SHORT_TAGS = {"fight", "dramatic_zoom", "speed_lines", "camera_shake"}
 NARRATOR_NAMES = {"narrator", "narration", "voiceover", "vo", "none", ""}
-MAX_EPISODE_SECONDS = 20 * 60
+MAX_EPISODE_SECONDS = 60 * 60  # 60 min (single-presenter lessons can run 40-50 min)
 
 DEFAULT_VOICES = [
     "en-US-ChristopherNeural", "en-US-AndrewNeural", "en-US-GuyNeural", "en-US-AriaNeural",
@@ -296,7 +296,7 @@ def normalize_episode(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
                       "rate": narrator.get("rate", "+0%"), "volume": "+0%"}
     est = estimate_duration(ep)
     if est > MAX_EPISODE_SECONDS:
-        raise ValueError(f"Estimated runtime {est / 60:.1f} min exceeds the 20 minute cap.")
+        raise ValueError(f"Estimated runtime {est / 60:.1f} min exceeds the {MAX_EPISODE_SECONDS // 60} minute cap.")
     return ep, warnings
 
 

@@ -1,14 +1,22 @@
 name: Render Anime Episode
 
 on:
+  # The dashboard commits the script to episodes/ -> this starts automatically.
+  push:
+    branches: [main]
+    paths: ["episodes/**"]
   workflow_dispatch:
     inputs:
+      episode_path:
+        description: "Repo path of an episode script to render, e.g. episodes/EP01_My_Story.json"
+        required: false
+        default: ""
       episode_file_id:
-        description: "Google Drive file ID of the episode JSON (empty = process the whole Episode_Input queue)"
+        description: "(Legacy) Google Drive file ID of an episode JSON; empty = Drive Episode_Input queue"
         required: false
         default: ""
       episode_name:
-        description: "Episode file name (display only)"
+        description: "Episode name (display only)"
         required: false
         default: ""
   repository_dispatch:
@@ -16,7 +24,8 @@ on:
 
 # One render at a time so runs never fight over the same queue item.
 concurrency:
-  group: anime-render
+  # each script pushed from the dashboard renders in its own run (in parallel); Drive-queue runs stay serial
+  group: anime-render-${{ github.event_name == 'push' && github.sha || 'queue' }}
   cancel-in-progress: false
 
 permissions:
@@ -24,12 +33,14 @@ permissions:
 
 jobs:
   render:
-    name: Render ${{ inputs.episode_name || github.event.client_payload.episode_name || 'queue' }}
+    name: ${{ inputs.episode_name || github.event.client_payload.episode_name || github.event.head_commit.message || 'Render queue' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     env:
       # Passed via env (never interpolated into shell) to prevent script injection.
       EPISODE_FILE_ID: ${{ inputs.episode_file_id || github.event.client_payload.episode_file_id || '' }}
+      EPISODE_PATH: ${{ inputs.episode_path || github.event.client_payload.episode_path || '' }}
+      EVENT_BEFORE: ${{ github.event.before || '' }}
       GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
       GDRIVE_SERVICE_ACCOUNT_JSON: ${{ secrets.GDRIVE_SERVICE_ACCOUNT_JSON }}
       GDRIVE_ROOT_FOLDER_ID: ${{ secrets.GDRIVE_ROOT_FOLDER_ID }}
@@ -39,6 +50,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Find episode scripts to render
+        run: |
+          : > "$RUNNER_TEMP/episodes.list"
+          if [ -n "$EPISODE_PATH" ]; then
+            printf '%s\n' "$EPISODE_PATH" > "$RUNNER_TEMP/episodes.list"
+          elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            if [ -n "$EVENT_BEFORE" ] && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$EVENT_BEFORE^{commit}" 2>/dev/null; then
+              git diff --name-only --diff-filter=AM "$EVENT_BEFORE" "$GITHUB_SHA" -- episodes/ > "$RUNNER_TEMP/episodes.list"
+            else
+              git show --name-only --diff-filter=AM --pretty="" "$GITHUB_SHA" -- episodes/ > "$RUNNER_TEMP/episodes.list"
+            fi
+          fi
+          echo "Episodes to render:"; cat "$RUNNER_TEMP/episodes.list"
+          if [ -s "$RUNNER_TEMP/episodes.list" ]; then echo "EPISODE_LIST=$RUNNER_TEMP/episodes.list" >> "$GITHUB_ENV"; fi
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5

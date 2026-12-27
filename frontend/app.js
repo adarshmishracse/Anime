@@ -1,14 +1,8 @@
-/* Anime Studio dashboard: Drive uploads (Google Identity Services), script parsing/validation,
-   episode JSON builder and GitHub Actions trigger + live status tracker. No build step needed. */
+/* Anime Studio dashboard: uploads files from your computer to the GitHub repo, parses/validates scripts,
+   and starts the GitHub Actions render (videos are delivered to Google Drive). No Google login, no build step. */
 'use strict';
 
 const LS = { settings: 'as_settings', cast: 'as_cast', script: 'as_script', meta: 'as_meta' };
-const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive';
-const FOLDER_MIME = 'application/vnd.google-apps.folder';
-const STRUCTURE = {
-  assets: 'Assets', characters: 'Assets/Characters', backgrounds: 'Assets/Backgrounds', audio: 'Assets/Audio',
-  input: 'Episode_Input', episodes: 'Completed_Episodes', shorts: 'Completed_Shorts', logs: 'Logs',
-};
 const EXPRESSIONS = ['neutral', 'angry', 'shocked', 'happy', 'smirk'];
 const ACTIONS = ['static', 'zoom_in', 'dramatic_zoom', 'pan_left', 'pan_right', 'camera_shake', 'speed_lines', 'aura_glow', 'flash', 'fight'];
 const SHORT_TAGS = ['fight', 'dramatic_zoom', 'speed_lines', 'camera_shake'];
@@ -22,7 +16,7 @@ const VOICES = [
   ['ja-JP-KeitaNeural', 'Keita - Japanese male'], ['ja-JP-NanamiNeural', 'Nanami - Japanese female'],
   ['hi-IN-MadhurNeural', 'Madhur - Hindi male'], ['hi-IN-SwaraNeural', 'Swara - Hindi female'],
 ];
-const MAX_SECONDS = 20 * 60;
+const MAX_SECONDS = 60 * 60; // 60 min (long lessons with one presenter)
 
 const SAMPLE = `Title: The Crimson Oath
 Series: Blade of Dawn
@@ -51,7 +45,7 @@ const state = {
   settings: JSON.parse(localStorage.getItem(LS.settings) || '{}'),
   cast: JSON.parse(localStorage.getItem(LS.cast) || '{}'),
   assets: { characters: [], backgrounds: [], audio: [] },
-  token: null, tokenExpiry: 0, tokenClient: null, pollTimer: null,
+  pollTimer: null,
 };
 
 function saveSettings() { localStorage.setItem(LS.settings, JSON.stringify(state.settings)); }
@@ -84,176 +78,125 @@ document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click',
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
   $(`tab-${b.dataset.tab}`).classList.remove('hidden');
   if (b.dataset.tab === 'cast') renderCast();
-  if (b.dataset.tab === 'render') { refreshRuns(); if (state.token) refreshOutputs(); }
+  if (b.dataset.tab === 'render') { refreshRuns(); $('driveLink').href = driveFolderUrl(); }
 }));
 
-// ------------------------------------------------------------------ settings modal
+// ------------------------------------------------------------------ settings (saved once, kept forever in this browser)
+const DEFAULTS = {
+  ghOwner: 'adarshmishracse', ghRepo: 'Anime', ghBranch: 'main', ghWorkflow: 'render_anime.yml',
+  driveFolderId: '14K5Zjmb92lmLM8lhF9t1kziUKTsPrpUQ',
+};
+function setting(k) { return state.settings[k] || DEFAULTS[k] || ''; }
 function openSettings() {
-  const s = state.settings;
-  $('setGhToken').value = s.ghToken || '';
-  $('setGhOwner').value = s.ghOwner || '';
-  $('setGhRepo').value = s.ghRepo || '';
-  $('setGhBranch').value = s.ghBranch || 'main';
-  $('setGhWorkflow').value = s.ghWorkflow || 'render_anime.yml';
-  $('setClientId').value = s.clientId || '';
-  $('setRootId').value = s.rootId || '';
-  $('folderIds').textContent = s.folders ? JSON.stringify(s.folders, null, 2) : 'Not initialised yet';
+  $('setGhToken').value = state.settings.ghToken || '';
+  $('setGhOwner').value = setting('ghOwner');
+  $('setGhRepo').value = setting('ghRepo');
+  $('setGhBranch').value = setting('ghBranch');
+  $('setGhWorkflow').value = setting('ghWorkflow');
+  $('setDriveFolder').value = setting('driveFolderId');
   $('settingsModal').classList.add('open');
 }
 function readSettingsForm() {
-  const prevRoot = state.settings.rootId;
   Object.assign(state.settings, {
     ghToken: $('setGhToken').value.trim(), ghOwner: $('setGhOwner').value.trim(), ghRepo: $('setGhRepo').value.trim(),
-    ghBranch: $('setGhBranch').value.trim() || 'main', ghWorkflow: $('setGhWorkflow').value.trim() || 'render_anime.yml',
-    clientId: $('setClientId').value.trim(), rootId: extractDriveId($('setRootId').value.trim()),
+    ghBranch: $('setGhBranch').value.trim(), ghWorkflow: $('setGhWorkflow').value.trim(),
+    driveFolderId: extractDriveId($('setDriveFolder').value.trim()),
   });
-  if (prevRoot !== state.settings.rootId) delete state.settings.folders;
   saveSettings();
 }
 function extractDriveId(v) { const m = v.match(/folders\/([A-Za-z0-9_-]+)/) || v.match(/id=([A-Za-z0-9_-]+)/); return m ? m[1] : v; }
 $('btnSettings').onclick = openSettings;
 $('btnCloseSettings').onclick = () => $('settingsModal').classList.remove('open');
-$('btnSaveSettings').onclick = () => { readSettingsForm(); $('settingsModal').classList.remove('open'); toast('Settings saved', 'ok'); checkSetup(); };
+$('btnSaveSettings').onclick = async () => {
+  readSettingsForm();
+  $('settingsModal').classList.remove('open');
+  checkSetup();
+  if (await checkConnection()) { toast('Saved. Connected to GitHub - you will not need to enter this again.', 'ok'); refreshAssets(); }
+};
 $('btnClearSettings').onclick = () => {
   if (!confirm('Remove token, settings, cast and script from this browser?')) return;
   Object.values(LS).forEach((k) => localStorage.removeItem(k));
-  sessionStorage.clear();
   location.reload();
 };
-$('btnInitFolders').onclick = async () => {
-  readSettingsForm();
-  try {
-    const f = await ensureFolders(true);
-    $('folderIds').textContent = JSON.stringify(f, null, 2);
-    toast('Drive folders ready', 'ok');
-  } catch (e) { toast(e.message, 'error'); }
-};
-function checkSetup() {
-  const s = state.settings;
-  $('setupBanner').classList.toggle('hidden', !!(s.ghToken && s.ghOwner && s.ghRepo && s.clientId && s.rootId));
-}
-
-// ------------------------------------------------------------------ Google Drive
-function getToken(interactive = true) {
-  return new Promise((resolve, reject) => {
-    if (state.token && Date.now() < state.tokenExpiry - 60000) return resolve(state.token);
-    const cached = JSON.parse(sessionStorage.getItem('as_token') || 'null');
-    if (cached && Date.now() < cached.exp - 60000) { state.token = cached.t; state.tokenExpiry = cached.exp; setDriveStatus(true); return resolve(cached.t); }
-    if (!interactive) return reject(new Error('Drive not connected'));
-    if (!state.settings.clientId) return reject(new Error('Set the Google OAuth Client ID in Settings first'));
-    if (!window.google || !google.accounts || !google.accounts.oauth2) return reject(new Error('Google Identity script not loaded yet; retry in a second'));
-    state.tokenClient = google.accounts.oauth2.initTokenClient({
-      client_id: state.settings.clientId, scope: DRIVE_SCOPE,
-      callback: (resp) => {
-        if (resp.error) return reject(new Error(`Google auth error: ${resp.error}`));
-        state.token = resp.access_token;
-        state.tokenExpiry = Date.now() + Number(resp.expires_in || 3600) * 1000;
-        sessionStorage.setItem('as_token', JSON.stringify({ t: state.token, exp: state.tokenExpiry }));
-        setDriveStatus(true);
-        resolve(state.token);
-      },
-      error_callback: (err) => reject(new Error(`Google auth cancelled: ${err.type || err.message || 'unknown'}`)),
-    });
-    state.tokenClient.requestAccessToken({ prompt: '' });
-  });
-}
-function setDriveStatus(ok) {
-  const el = $('driveStatus');
-  el.textContent = ok ? 'Drive: connected' : 'Drive: not connected';
+function checkSetup() { $('setupBanner').classList.toggle('hidden', !!state.settings.ghToken); }
+function setStatus(ok, text) {
+  const el = $('connStatus');
+  el.textContent = text;
   el.className = `pill ${ok ? 'bg-emerald-900 text-emerald-300' : 'bg-slate-800 text-slate-400'}`;
 }
+async function checkConnection() {
+  if (!state.settings.ghToken) { setStatus(false, 'Not connected - open Settings'); return false; }
+  try {
+    const repo = await gh('');
+    if (repo.permissions && repo.permissions.push === false) {
+      setStatus(false, 'Token is read-only');
+      toast('Your GitHub token needs "Contents: Read and write" permission (edit the token on GitHub).', 'error');
+      return false;
+    }
+    setStatus(true, 'Connected');
+    return true;
+  } catch (e) { setStatus(false, 'Not connected'); toast(e.message, 'error'); return false; }
+}
+function driveFolderUrl() { return `https://drive.google.com/drive/folders/${setting('driveFolderId')}`; }
 
-async function drive(path, opts = {}, base = 'https://www.googleapis.com/drive/v3') {
-  const token = await getToken();
-  const res = await fetch(`${base}${path}`, { ...opts, headers: { Authorization: `Bearer ${token}`, ...(opts.headers || {}) } });
-  if (res.status === 401) { state.token = null; sessionStorage.removeItem('as_token'); setDriveStatus(false); throw new Error('Drive session expired - click Connect Drive'); }
-  if (!res.ok) throw new Error(`Drive ${res.status}: ${(await res.text()).slice(0, 300)}`);
+// ------------------------------------------------------------------ GitHub API + repo storage (no Google login needed)
+async function gh(path, opts = {}) {
+  if (!state.settings.ghToken) throw new Error('Open Settings and paste your GitHub token (only once)');
+  const res = await fetch(`https://api.github.com/repos/${setting('ghOwner')}/${setting('ghRepo')}${path}`, {
+    ...opts,
+    headers: { Authorization: `Bearer ${state.settings.ghToken}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
+  });
+  if (!res.ok) {
+    const txt = await res.text();
+    let msg = `GitHub ${res.status}: ${txt.slice(0, 200)}`;
+    if (res.status === 401) msg = 'GitHub token is invalid or expired - create a new one and paste it in Settings';
+    if (res.status === 403) msg = 'GitHub token is missing a permission (needs Contents: Read and write, Actions: Read and write)';
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
   return res.status === 204 ? null : res.json();
 }
-const q = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const repoPath = (p) => p.split('/').map(encodeURIComponent).join('/');
 
-async function listFolder(folderId, extra = '') {
-  let files = [], pageToken = '';
-  do {
-    const params = new URLSearchParams({
-      q: `'${folderId}' in parents and trashed = false${extra}`, pageSize: '1000', orderBy: 'createdTime desc',
-      fields: 'nextPageToken, files(id,name,mimeType,size,createdTime,webViewLink)', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true',
-    });
-    if (pageToken) params.set('pageToken', pageToken);
-    const r = await drive(`/files?${params}`);
-    files = files.concat(r.files || []);
-    pageToken = r.nextPageToken || '';
-  } while (pageToken);
-  return files;
+function utf8ToB64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
 }
-
-async function ensureFolder(name, parent) {
-  const found = await listFolder(parent, ` and mimeType = '${FOLDER_MIME}' and name = '${q(name)}'`);
-  if (found.length) return found[0].id;
-  const r = await drive('/files?supportsAllDrives=true', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, mimeType: FOLDER_MIME, parents: [parent] }),
+function fileToB64(file) {
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = () => reject(new Error(`Could not read ${file.name}`));
+    r.readAsDataURL(file);
   });
-  return r.id;
 }
-
-async function ensureFolders(force = false) {
-  if (!state.settings.rootId) throw new Error('Set the Drive root folder ID in Settings');
-  if (state.settings.folders && !force) return state.settings.folders;
-  const cache = { '': state.settings.rootId };
-  const out = {};
-  for (const [key, path] of Object.entries(STRUCTURE)) {
-    let parent = '';
-    for (const part of path.split('/')) {
-      const cur = parent ? `${parent}/${part}` : part;
-      if (!cache[cur]) cache[cur] = await ensureFolder(part, cache[parent]);
-      parent = cur;
-    }
-    out[key] = cache[path];
-  }
-  state.settings.folders = out;
-  saveSettings();
-  return out;
+async function listRepoDir(dir) {
+  try {
+    const r = await gh(`/contents/${repoPath(dir)}?ref=${encodeURIComponent(setting('ghBranch'))}`);
+    return Array.isArray(r) ? r.filter((f) => f.type === 'file' && f.name !== 'README.md') : [];
+  } catch (e) { if (e.status === 404) return []; throw e; }
 }
-
-function xhrUpload(method, url, token, body, contentType, onProgress) {
+function putRepoFile(path, b64, message, sha, onProgress) {
   return new Promise((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open(method, url);
-    x.setRequestHeader('Authorization', `Bearer ${token}`);
-    if (contentType) x.setRequestHeader('Content-Type', contentType);
+    x.open('PUT', `https://api.github.com/repos/${setting('ghOwner')}/${setting('ghRepo')}/contents/${repoPath(path)}`);
+    x.setRequestHeader('Authorization', `Bearer ${state.settings.ghToken}`);
+    x.setRequestHeader('Accept', 'application/vnd.github+json');
+    x.setRequestHeader('Content-Type', 'application/json');
     x.upload.onprogress = (e) => e.lengthComputable && onProgress && onProgress(e.loaded / e.total);
-    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(JSON.parse(x.responseText || '{}')) : reject(new Error(`Upload ${x.status}: ${x.responseText.slice(0, 200)}`)));
+    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(JSON.parse(x.responseText || '{}'))
+      : reject(new Error(`Upload failed (${x.status}): ${x.responseText.slice(0, 200)}`)));
     x.onerror = () => reject(new Error('Network error during upload'));
-    x.send(body);
+    const body = { message, content: b64, branch: setting('ghBranch') };
+    if (sha) body.sha = sha;
+    x.send(JSON.stringify(body));
   });
 }
 
-async function uploadToDrive(file, folderId, onProgress, name = file.name) {
-  const token = await getToken();
-  const existing = await listFolder(folderId, ` and name = '${q(name)}'`);
-  for (const f of existing) await drive(`/files/${f.id}?supportsAllDrives=true`, { method: 'DELETE' });
-  const meta = { name, parents: [folderId] };
-  const mime = file.type || 'application/octet-stream';
-  const up = 'https://www.googleapis.com/upload/drive/v3/files';
-  if (file.size > 5 * 1024 * 1024) {
-    const init = await fetch(`${up}?uploadType=resumable&supportsAllDrives=true&fields=id,name,size,webViewLink`, {
-      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': mime },
-      body: JSON.stringify(meta),
-    });
-    const loc = init.headers.get('Location');
-    if (init.ok && loc) return xhrUpload('PUT', loc, token, file, mime, onProgress);
-  }
-  const boundary = 'as' + Math.random().toString(36).slice(2);
-  const body = new Blob([
-    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(meta)}\r\n`,
-    `--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`, file, `\r\n--${boundary}--`,
-  ]);
-  return xhrUpload('POST', `${up}?uploadType=multipart&supportsAllDrives=true&fields=id,name,size,webViewLink`, token, body,
-    `multipart/related; boundary=${boundary}`, onProgress);
-}
-
-// ------------------------------------------------------------------ assets tab
+// ------------------------------------------------------------------ assets tab (files from your computer -> repo assets/)
 document.querySelectorAll('.dropzone').forEach((dz) => {
   const input = dz.querySelector('input');
   input.addEventListener('change', () => { handleUploads(dz.dataset.kind, [...input.files]); input.value = ''; });
@@ -264,53 +207,59 @@ document.querySelectorAll('.dropzone').forEach((dz) => {
 
 async function handleUploads(kind, files) {
   if (!files.length) return;
-  let folders;
-  try { folders = await ensureFolders(); } catch (e) { return toast(e.message, 'error'); }
+  if (!state.settings.ghToken) { openSettings(); return toast('Paste your GitHub token in Settings first (only once)', 'error'); }
   files.sort((a, b) => a.name.length - b.name.length); // Hero.png before Hero_fight.png so poses attach to Hero
   for (const file of files) {
     if (kind === 'characters' && !/\.(png|webp)$/i.test(file.name)) { toast(`${file.name}: characters must be PNG with transparency`, 'error'); continue; }
+    if (file.size > 45 * 1024 * 1024) { toast(`${file.name} is over 45 MB - please compress it`, 'error'); continue; }
+    const name = file.name.replace(/[\\/:*?"<>|#%]+/g, '_');
     const row = document.createElement('div');
     row.className = 'card py-2';
-    row.innerHTML = `<div class="flex text-sm mb-1"><span>${esc(file.name)}</span><span class="ml-auto text-slate-400">${fmtBytes(file.size)}</span></div><div class="progress"><div style="width:0%"></div></div>`;
+    row.innerHTML = `<div class="flex text-sm mb-1"><span>${esc(name)}</span><span class="ml-auto text-slate-400">${fmtBytes(file.size)}</span></div><div class="progress"><div style="width:0%"></div></div>`;
     $('uploadQueue').appendChild(row);
     const bar = row.querySelector('.progress > div');
     try {
-      await uploadToDrive(file, folders[kind], (p) => { bar.style.width = `${Math.round(p * 100)}%`; });
+      const existing = (state.assets[kind] || []).find((f) => f.name === name);
+      const b64 = await fileToB64(file);
+      await putRepoFile(`assets/${kind}/${name}`, b64, `Upload ${kind}: ${name}`, existing && existing.sha,
+        (p) => { bar.style.width = `${Math.round(p * 100)}%`; });
       bar.style.width = '100%';
       bar.style.background = '#10b981';
       if (kind === 'characters') {
-        const name = baseCharacterName(stem(file.name));
-        if (!state.cast[name]) { state.cast[name] = defaultCast(name); saveCast(); }
+        const cname = baseCharacterName(stem(name));
+        if (!state.cast[cname]) { state.cast[cname] = defaultCast(cname); saveCast(); }
       }
       setTimeout(() => row.remove(), 2500);
     } catch (e) {
       bar.style.background = '#ef4444';
       row.insertAdjacentHTML('beforeend', `<div class="msg-error text-xs mt-1">${esc(e.message)}</div>`);
     }
+    await refreshAssets(true);
   }
-  refreshAssets();
 }
 
-async function refreshAssets() {
+async function refreshAssets(quiet = false) {
+  if (!state.settings.ghToken) return;
   try {
-    const f = await ensureFolders();
     for (const kind of ['characters', 'backgrounds', 'audio']) {
-      const files = (await listFolder(f[kind])).filter((x) => x.mimeType !== FOLDER_MIME);
+      const files = await listRepoDir(`assets/${kind}`);
       state.assets[kind] = files;
-      $(`list-${kind}`).innerHTML = files.map((x) => `<li><span class="tag">${esc(stem(x.name))}</span><a href="${esc(x.webViewLink)}" target="_blank" rel="noopener" class="truncate">${esc(x.name)}</a><span class="ml-auto text-slate-500">${fmtBytes(x.size)}</span><button data-del="${x.id}" class="text-red-400 hover:text-red-300" title="Delete">✕</button></li>`).join('') || '<li class="text-slate-500">No files yet</li>';
+      $(`list-${kind}`).innerHTML = files.map((x) => `<li><span class="tag">${esc(stem(x.name))}</span><a href="${esc(x.html_url)}" target="_blank" rel="noopener" class="truncate">${esc(x.name)}</a><span class="ml-auto text-slate-500">${fmtBytes(x.size)}</span><button data-del="${esc(x.path)}" data-sha="${x.sha}" class="text-red-400 hover:text-red-300" title="Delete">✕</button></li>`).join('') || '<li class="text-slate-500">No files yet</li>';
     }
     document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
-      if (!confirm('Delete this file from Drive?')) return;
-      await drive(`/files/${b.dataset.del}?supportsAllDrives=true`, { method: 'DELETE' });
+      if (!confirm('Delete this file?')) return;
+      try {
+        await gh(`/contents/${repoPath(b.dataset.del)}`, {
+          method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: `Delete ${b.dataset.del}`, sha: b.dataset.sha, branch: setting('ghBranch') }),
+        });
+      } catch (e) { toast(e.message, 'error'); }
       refreshAssets();
     });
     fillSongSelects();
-  } catch (e) { toast(e.message, 'error'); }
+  } catch (e) { if (!quiet) toast(e.message, 'error'); }
 }
-$('btnRefreshAssets').onclick = refreshAssets;
-$('btnConnectDrive').onclick = async () => {
-  try { await getToken(true); await ensureFolders(); toast('Google Drive connected', 'ok'); refreshAssets(); } catch (e) { toast(e.message, 'error'); }
-};
+$('btnRefreshAssets').onclick = () => refreshAssets();
 
 function fillSongSelects() {
   const audio = state.assets.audio.map((a) => a.name);
@@ -525,7 +474,7 @@ function validate(ep) {
     if (haveAssets && !charImgs.has(n.toLowerCase())) warnings.push(`Character "${n}" has no PNG uploaded (placeholder will be drawn)`);
     if (!state.cast[n] && !(ep.characters[n] || {}).voice) info.push(`Character "${n}" has no voice - a default will be assigned (set it in Cast)`);
   });
-  if (total > MAX_SECONDS) errors.push(`Estimated runtime ${fmtTime(total)} exceeds the 20:00 cap. Split into two episodes.`);
+  if (total > MAX_SECONDS) errors.push(`Estimated runtime ${fmtTime(total)} exceeds the 60:00 cap. Split into two episodes.`);
   if (total < 45) info.push('Episodes shorter than 45 s produce a single Short of the whole episode.');
   return { errors, warnings, info, total, lines, shorts: estimateShorts(durations, total) };
 }
@@ -634,47 +583,23 @@ $('btnDownloadJson').onclick = () => {
   a.click();
 };
 
-// ------------------------------------------------------------------ GitHub Actions
-async function gh(path, opts = {}) {
-  const s = state.settings;
-  if (!s.ghToken || !s.ghOwner || !s.ghRepo) throw new Error('Set GitHub token, owner and repo in Settings');
-  const res = await fetch(`https://api.github.com/repos/${s.ghOwner}/${s.ghRepo}${path}`, {
-    ...opts,
-    headers: { Authorization: `Bearer ${s.ghToken}`, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.headers || {}) },
-  });
-  if (!res.ok) {
-    const txt = await res.text();
-    if (res.status === 404) throw new Error('GitHub 404: check owner/repo/workflow file and that the token can access this repo');
-    if (res.status === 401 || res.status === 403) throw new Error(`GitHub ${res.status}: token invalid or missing "Actions: Read and write" permission`);
-    throw new Error(`GitHub ${res.status}: ${txt.slice(0, 200)}`);
-  }
-  return res.status === 204 ? null : res.json();
-}
-
+// ------------------------------------------------------------------ Generate: save script to repo episodes/ -> render starts by itself
 $('btnGenerate').onclick = async () => {
   const btn = $('btnGenerate');
   const r = runValidation(false);
   if (!r) return toast('Fix the script first (Script tab)', 'error');
   if (r.v.errors.length) return toast(r.v.errors[0], 'error');
+  if (!state.settings.ghToken) { openSettings(); return toast('Paste your GitHub token in Settings first (only once)', 'error'); }
   btn.disabled = true;
   $('renderLog').innerHTML = '';
   try {
     logRender(`Episode: "${r.ep.title}" - ${r.ep.scenes.length} scenes, est. ${fmtTime(r.v.total)}, ${r.v.shorts} Shorts`);
-    const folders = await ensureFolders();
     const slug = r.ep.title.replace(/[^A-Za-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 40) || 'episode';
     const name = `EP${String(r.ep.episode_number).padStart(2, '0')}_${slug}_${Date.now()}.json`;
-    logRender('Uploading episode JSON to Drive /Episode_Input/ ...');
-    const file = new File([JSON.stringify(r.ep, null, 1)], name, { type: 'application/json' });
-    const up = await uploadToDrive(file, folders.input, null, name);
-    logRender(`Uploaded ${name} (id ${up.id})`, 'ok');
-    const s = state.settings;
     const since = Date.now() - 15000;
-    logRender('Triggering GitHub Actions workflow ...');
-    await gh(`/actions/workflows/${encodeURIComponent(s.ghWorkflow || 'render_anime.yml')}/dispatches`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ref: s.ghBranch || 'main', inputs: { episode_file_id: up.id, episode_name: name } }),
-    });
-    logRender('Workflow dispatched. Waiting for the run to appear ...', 'ok');
+    logRender('Saving the episode script ...');
+    await putRepoFile(`episodes/${name}`, utf8ToB64(JSON.stringify(r.ep, null, 1)), `Render ${r.ep.title}`);
+    logRender(`Saved episodes/${name}. Rendering starts automatically ...`, 'ok');
     trackRun(since);
   } catch (e) {
     logRender(e.message, 'error');
@@ -689,16 +614,16 @@ function badge(run) {
   const cls = { success: 'bg-emerald-700', failure: 'bg-red-700', cancelled: 'bg-slate-600', in_progress: 'bg-amber-600', queued: 'bg-slate-700' }[st] || 'bg-slate-700';
   return { st, cls };
 }
+const workflowRuns = (q) => gh(`/actions/workflows/${encodeURIComponent(setting('ghWorkflow'))}/runs?${q}`);
 
-function trackRun(sinceMs) {
+function trackRun(sinceMs, knownId = null) {
   clearInterval(state.pollTimer);
   $('runTracker').classList.remove('hidden');
-  let runId = null; let tries = 0;
+  let runId = knownId; let tries = 0;
   const poll = async () => {
     try {
-      const s = state.settings;
       if (!runId) {
-        const r = await gh(`/actions/workflows/${encodeURIComponent(s.ghWorkflow || 'render_anime.yml')}/runs?per_page=10&event=workflow_dispatch`);
+        const r = await workflowRuns('per_page=10');
         const run = (r.workflow_runs || []).find((x) => new Date(x.created_at).getTime() >= sinceMs);
         if (!run) { if (++tries > 20) { clearInterval(state.pollTimer); logRender('Run did not appear - check the Actions tab on GitHub', 'warn'); } return; }
         runId = run.id;
@@ -719,7 +644,7 @@ function trackRun(sinceMs) {
       if (run.status === 'completed') {
         clearInterval(state.pollTimer);
         logRender(`Run finished: ${run.conclusion}`, run.conclusion === 'success' ? 'ok' : 'error');
-        if (run.conclusion === 'success') { toast('Episode + Shorts delivered to Google Drive!', 'ok'); refreshOutputs(); }
+        if (run.conclusion === 'success') toast('Episode + Shorts are ready in Google Drive (Completed_Episodes / Completed_Shorts)', 'ok');
         refreshRuns();
       }
     } catch (e) { logRender(e.message, 'error'); }
@@ -729,33 +654,22 @@ function trackRun(sinceMs) {
 }
 
 async function refreshRuns() {
-  const s = state.settings;
-  if (!s.ghToken || !s.ghOwner || !s.ghRepo) return;
+  if (!state.settings.ghToken) return;
   try {
-    const r = await gh(`/actions/workflows/${encodeURIComponent(s.ghWorkflow || 'render_anime.yml')}/runs?per_page=8`);
+    const r = await workflowRuns('per_page=8');
     $('recentRuns').innerHTML = (r.workflow_runs || []).map((run) => {
       const { st, cls } = badge(run);
-      return `<li class="flex items-center gap-2"><span class="pill ${cls}">${esc(st)}</span><a class="text-pink-400 underline" target="_blank" rel="noopener" href="${esc(run.html_url)}">#${run.run_number}</a><span class="text-slate-500 text-xs ml-auto">${new Date(run.created_at).toLocaleString()}</span>${run.status !== 'completed' ? `<button data-track="${run.id}" class="text-xs text-amber-400">track</button>` : ''}</li>`;
+      return `<li class="flex items-center gap-2"><span class="pill ${cls}">${esc(st)}</span><a class="text-pink-400 underline truncate" target="_blank" rel="noopener" href="${esc(run.html_url)}">#${run.run_number} ${esc(run.display_title || '')}</a><span class="text-slate-500 text-xs ml-auto whitespace-nowrap">${new Date(run.created_at).toLocaleString()}</span>${run.status !== 'completed' ? `<button data-track="${run.id}" class="text-xs text-amber-400">track</button>` : ''}</li>`;
     }).join('') || '<li class="text-slate-500">No runs yet</li>';
-    document.querySelectorAll('[data-track]').forEach((b) => b.onclick = () => trackRun(0));
+    document.querySelectorAll('[data-track]').forEach((b) => b.onclick = () => trackRun(0, Number(b.dataset.track)));
   } catch (e) { $('recentRuns').innerHTML = `<li class="msg-error">${esc(e.message)}</li>`; }
 }
-
-async function refreshOutputs() {
-  try {
-    const f = await ensureFolders();
-    const render = (files, el) => { $(el).innerHTML = files.map((x) => `<li><a href="${esc(x.webViewLink)}" target="_blank" rel="noopener" class="truncate">${esc(x.name)}</a><span class="ml-auto text-slate-500">${fmtBytes(x.size)}</span></li>`).join('') || '<li class="text-slate-500">Empty</li>'; };
-    render(await listFolder(f.episodes), 'outEpisodes');
-    render(await listFolder(f.shorts), 'outShorts');
-    render(await listFolder(f.input), 'outQueue');
-  } catch (e) { toast(e.message, 'error'); }
-}
 $('btnRefreshRuns').onclick = refreshRuns;
-$('btnRefreshOutputs').onclick = refreshOutputs;
 
 // ------------------------------------------------------------------ init
 (function init() {
   checkSetup();
+  $('driveLink').href = driveFolderUrl();
   $('scriptText').value = localStorage.getItem(LS.script) || '';
   const m = loadMeta();
   $('metaSeries').value = m.series || '';
@@ -766,5 +680,5 @@ $('btnRefreshOutputs').onclick = refreshOutputs;
   $('metaParticles').value = m.particles || 'dust';
   $('metaShorts').value = m.shorts || 'auto';
   if ($('scriptText').value) runValidation(false);
-  getToken(false).then(() => refreshAssets()).catch(() => setDriveStatus(false));
+  checkConnection().then((ok) => { if (ok) refreshAssets(true); });
 })();

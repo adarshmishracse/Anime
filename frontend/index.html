@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Anime Studio - Episode &amp; Shorts Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
@@ -20,8 +19,7 @@
         <button data-tab="render" class="tab-btn">4. Render</button>
       </nav>
       <div class="ml-auto flex items-center gap-2">
-        <span id="driveStatus" class="pill bg-slate-800 text-slate-400">Drive: not connected</span>
-        <button id="btnConnectDrive" class="btn-secondary">Connect Drive</button>
+        <span id="connStatus" class="pill bg-slate-800 text-slate-400">Checking...</span>
         <button id="btnSettings" class="btn-secondary">Settings</button>
       </div>
     </div>
@@ -29,7 +27,7 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6">
     <div id="setupBanner" class="hidden mb-6 rounded-xl border border-amber-600/50 bg-amber-900/20 p-4 text-amber-200 text-sm">
-      First run: open <b>Settings</b> and enter your GitHub token, repository and Google OAuth Client ID + Drive root folder ID.
+      One-time setup: open <b>Settings</b>, paste your GitHub token and click Save. It stays saved in this browser, so you never have to enter it again.
     </div>
 
     <!-- ASSETS -->
@@ -63,7 +61,7 @@
       <div id="uploadQueue" class="mt-4 space-y-2"></div>
       <div class="mt-4 flex gap-2">
         <button id="btnRefreshAssets" class="btn-secondary">Refresh asset list</button>
-        <span class="text-sm text-slate-400 self-center">Files go to Drive <code>/Assets/</code>. Missing assets are replaced by procedural placeholders during rendering.</span>
+        <span class="text-sm text-slate-400 self-center">Files from your computer are saved in the repo (<code>assets/</code>) and stay there for every episode. Upload once, reuse forever. Missing assets get procedural placeholders.</span>
       </div>
     </section>
 
@@ -133,7 +131,7 @@
             <div class="stat"><div class="stat-label">Lines</div><div id="statLines" class="stat-value">-</div></div>
           </div>
           <div class="h-2 bg-slate-800 rounded mb-1 overflow-hidden"><div id="runtimeBar" class="h-full bg-pink-500" style="width:0%"></div></div>
-          <div class="text-xs text-slate-500 mb-4">20 minute cap (excluding OP/ED)</div>
+          <div class="text-xs text-slate-500 mb-4">60 minute cap (excluding OP/ED)</div>
           <div id="validationOut" class="space-y-1 text-sm max-h-[420px] overflow-y-auto"></div>
         </div>
       </div>
@@ -144,7 +142,7 @@
       <div class="grid lg:grid-cols-3 gap-4">
         <div class="lg:col-span-2 card">
           <h3 class="card-title">Cloud render</h3>
-          <p class="text-sm text-slate-400 mb-4">Uploads the episode JSON to Drive <code>/Episode_Input/</code> and starts the GitHub Actions workflow. Rendering runs on GitHub's free runners; nothing runs on your laptop.</p>
+          <p class="text-sm text-slate-400 mb-4">One click: saves the script and starts rendering on GitHub's free servers. You can close this page. The finished episode, Shorts and thumbnail appear in Google Drive (<code>Completed_Episodes</code> / <code>Completed_Shorts</code>). A 20-minute episode takes about 1-2 hours.</p>
           <button id="btnGenerate" class="btn-primary text-lg px-6 py-3">Generate Full Episode + Shorts</button>
           <div id="renderLog" class="mt-4 space-y-1 text-sm font-mono"></div>
           <div id="runTracker" class="mt-4 hidden">
@@ -159,13 +157,9 @@
         <div class="card">
           <div class="flex items-center mb-2"><h3 class="card-title mb-0">Recent runs</h3><button id="btnRefreshRuns" class="btn-secondary ml-auto text-xs">Refresh</button></div>
           <ul id="recentRuns" class="space-y-1 text-sm mb-4"></ul>
-          <div class="flex items-center mb-2"><h3 class="card-title mb-0">Outputs on Drive</h3><button id="btnRefreshOutputs" class="btn-secondary ml-auto text-xs">Refresh</button></div>
-          <div class="text-xs text-slate-400 mb-1">Episodes</div>
-          <ul id="outEpisodes" class="asset-list mb-3"></ul>
-          <div class="text-xs text-slate-400 mb-1">Shorts</div>
-          <ul id="outShorts" class="asset-list mb-3"></ul>
-          <div class="text-xs text-slate-400 mb-1">Queue (Episode_Input)</div>
-          <ul id="outQueue" class="asset-list"></ul>
+          <h3 class="card-title">Finished videos</h3>
+          <a id="driveLink" href="#" target="_blank" rel="noopener" class="btn-secondary inline-block">Open Google Drive folder</a>
+          <p class="text-xs text-slate-500 mt-2">Look in <code>Completed_Episodes</code> and <code>Completed_Shorts</code>.</p>
         </div>
       </div>
     </section>
@@ -176,19 +170,14 @@
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center mb-4"><h2 class="text-xl font-bold">Settings</h2><button id="btnCloseSettings" class="ml-auto text-slate-400 hover:text-white text-2xl leading-none">&times;</button></div>
       <div class="grid sm:grid-cols-2 gap-3 text-sm">
-        <label class="sm:col-span-2">GitHub Personal Access Token <span class="hint">(fine-grained, this repo only, Actions: Read &amp; write)</span><input id="setGhToken" type="password" class="input w-full mt-1" autocomplete="off" /></label>
-        <label>Repo owner<input id="setGhOwner" class="input w-full mt-1" placeholder="your-github-username" /></label>
-        <label>Repo name<input id="setGhRepo" class="input w-full mt-1" placeholder="anime-studio" /></label>
+        <label class="sm:col-span-2">GitHub Personal Access Token <span class="hint">(fine-grained, this repo only: Contents + Actions = Read and write)</span><input id="setGhToken" type="password" class="input w-full mt-1" autocomplete="off" /></label>
+        <label>Repo owner<input id="setGhOwner" class="input w-full mt-1" placeholder="adarshmishracse" /></label>
+        <label>Repo name<input id="setGhRepo" class="input w-full mt-1" placeholder="Anime" /></label>
         <label>Branch<input id="setGhBranch" class="input w-full mt-1" value="main" /></label>
         <label>Workflow file<input id="setGhWorkflow" class="input w-full mt-1" value="render_anime.yml" /></label>
-        <label class="sm:col-span-2">Google OAuth Client ID <span class="hint">(Web application client)</span><input id="setClientId" class="input w-full mt-1" placeholder="1234-abc.apps.googleusercontent.com" /></label>
-        <label class="sm:col-span-2">Drive root folder ID <span class="hint">(the ID part of the folder URL)</span><input id="setRootId" class="input w-full mt-1" /></label>
-        <div class="sm:col-span-2">
-          <button id="btnInitFolders" class="btn-secondary">Create / detect Drive folders</button>
-          <pre id="folderIds" class="mt-2 text-xs text-slate-400 bg-slate-950 rounded p-2 overflow-x-auto"></pre>
-        </div>
+        <label class="sm:col-span-2">Google Drive folder link <span class="hint">(optional, only for the "Open Google Drive folder" button)</span><input id="setDriveFolder" class="input w-full mt-1" /></label>
       </div>
-      <p class="text-xs text-slate-500 mt-4">Everything is stored only in this browser's localStorage. Use a fine-grained token limited to this repository. Clear it with the button below on shared computers.</p>
+      <p class="text-xs text-slate-500 mt-4">Only the token needs to be entered; everything else is pre-filled. Saved permanently in this browser only (no Google login needed). Use a fine-grained token limited to this repository. Clear it with the button below on shared computers.</p>
       <div class="mt-4 flex gap-2">
         <button id="btnSaveSettings" class="btn-primary">Save</button>
         <button id="btnClearSettings" class="btn-danger">Clear all stored data</button>

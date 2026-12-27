@@ -148,24 +148,41 @@ def run_local(args) -> int:
     return 0
 
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+EPISODE_EXT = (".json", ".txt")
+
+
+def repo_episode_items(list_file: str) -> List[Dict[str, Any]]:
+    """Episode files committed to the repo (episodes/*.json|txt) listed by the workflow."""
+    items = []
+    for line in Path(list_file).read_text(encoding="utf-8").splitlines():
+        rel = line.strip()
+        p = (REPO_ROOT / rel).resolve()
+        if rel and p.suffix.lower() in EPISODE_EXT and p.is_file() and REPO_ROOT in p.parents:
+            items.append({"name": p.name, "repo_path": p})
+    return items
+
+
 def run_drive(args) -> int:
     from drive_manager import DriveManager
 
     drive = DriveManager.from_env()
     folders = drive.ensure_structure()
-    if args.episode_id:
+    if args.episode_list and Path(args.episode_list).exists():
+        items = repo_episode_items(args.episode_list)  # scripts pushed from the dashboard to the repo
+    elif args.episode_id:
         items = [drive.get_meta(args.episode_id)]
     else:
         items = drive.queued_episodes()
     if not items:
-        log.info("Episode_Input queue is empty; nothing to do")
+        log.info("No episode to render; nothing to do")
         return 0
     started = time.time()
     budget = args.max_minutes * 60
     failures = 0
     for item in items:
         if time.time() - started > budget * 0.6 and item is not items[0]:
-            log.warning("Time budget nearly used; leaving %s queued for the next run", item["name"])
+            log.warning("Time budget nearly used; leaving %s for the next run", item["name"])
             continue
         root = Path(tempfile.mkdtemp(prefix="anime_job_"))
         log_path = root / "render.log"
@@ -173,26 +190,40 @@ def run_drive(args) -> int:
         handler.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s"))
         logging.getLogger().addHandler(handler)
         try:
-            log.info("=== Processing %s (%s) ===", item["name"], item["id"])
-            ep_file = drive.download(item["id"], root / item["name"])
+            log.info("=== Processing %s ===", item["name"])
+            if "repo_path" in item:
+                ep_file = Path(shutil.copy(item["repo_path"], root / item["name"]))
+            else:
+                ep_file = drive.download(item["id"], root / item["name"])
             episode, _ = normalize_episode(load_episode_file(ep_file))
-            drive.download_assets(root / "assets", needed_asset_names(episode))
-            drive.ensure_free_space(600 * 1024 * 1024, os.environ.get("AUTO_PRUNE_OLD", "false").lower() == "true")
-            outputs = render_episode(ep_file, root / "assets", root / "out", root / "work", args.workers, args.skip_shorts)
+            # assets: images/audio uploaded from the dashboard live in the repo's assets/ folder;
+            # anything placed in Drive /Assets is used too (repo copy wins on name clashes)
+            assets_root = root / "assets"
+            repo_assets = REPO_ROOT / "assets"
+            if repo_assets.exists():
+                shutil.copytree(repo_assets, assets_root / "0_repo")
+            try:
+                drive.download_assets(assets_root / "1_drive", needed_asset_names(episode))
+            except Exception as exc:  # noqa: BLE001
+                log.warning("Drive assets skipped: %s", exc)
+            drive.ensure_free_space(1500 * 1024 * 1024, os.environ.get("AUTO_PRUNE_OLD", "false").lower() == "true")
+            outputs = render_episode(ep_file, assets_root, root / "out", root / "work", args.workers, args.skip_shorts)
             drive.upload(outputs["episode"], folders["episodes"])
             for extra in outputs["extras"]:
                 drive.upload(extra, folders["episodes"])
             for s in outputs["shorts"]:
                 drive.upload(s, folders["shorts"])
-            drive.delete(item["id"])  # auto-clean the input queue
-            log.info("Done: %s removed from Episode_Input", item["name"])
+            if "id" in item:
+                drive.delete(item["id"])  # auto-clean the Drive input queue
+            log.info("Done: %s delivered to Google Drive", item["name"])
         except Exception as exc:  # noqa: BLE001
             failures += 1
             log.error("FAILED %s: %s\n%s", item["name"], exc, traceback.format_exc())
-            try:
-                drive.rename(item["id"], f"FAILED_{item['name']}")
-            except Exception:  # noqa: BLE001
-                pass
+            if "id" in item:
+                try:
+                    drive.rename(item["id"], f"FAILED_{item['name']}")
+                except Exception:  # noqa: BLE001
+                    pass
         finally:
             logging.getLogger().removeHandler(handler)
             handler.close()
@@ -214,6 +245,7 @@ def main() -> int:
     ap.add_argument("--work", help="Work folder (default: temp)")
     ap.add_argument("--keep-work", action="store_true", help="Keep the work folder and reuse rendered chunks")
     ap.add_argument("--episode-id", default=os.environ.get("EPISODE_FILE_ID", ""), help="Drive file id to process")
+    ap.add_argument("--episode-list", default=os.environ.get("EPISODE_LIST", ""), help="File listing repo episode paths to render")
     ap.add_argument("--workers", type=int, default=int(os.environ.get("RENDER_WORKERS", max(1, min(3, (os.cpu_count() or 2) - 1)))))
     ap.add_argument("--max-minutes", type=float, default=float(os.environ.get("MAX_MINUTES", 330)))
     ap.add_argument("--skip-shorts", action="store_true")

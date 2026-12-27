@@ -1,14 +1,14 @@
 # Anime Studio: ₹0 Cloud 2D Anime Episode + Auto-Shorts Generator
 
 Write a script in the browser and click **Generate**. GitHub Actions then renders a 1080p/24fps anime episode
-(up to 20 min) plus 2–3 vertical YouTube Shorts, and delivers them to your Google Drive.
+(up to 60 min: ~20 min anime episodes or 40–50 min single-presenter lessons) plus 2–3 vertical YouTube Shorts, and delivers them to your Google Drive.
 It needs no GPU and no paid servers, and nothing renders on your laptop.
 
 ```
-GitHub Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Input/
-        │                                         ▲          │
-        └──workflow_dispatch──► GitHub Actions ───┘  downloads assets, renders,
-                                (backend/*.py + FFmpeg)    uploads to /Completed_Episodes/ + /Completed_Shorts/
+GitHub Pages (frontend/) ──GitHub token──► repo: assets/<kind>/ (images, music)  +  episodes/<EP>.json
+                                                                   │ push to episodes/ starts the render
+                                                                   ▼
+                              GitHub Actions (backend/*.py + FFmpeg) ──► Google Drive /Completed_Episodes/ + /Completed_Shorts/
 ```
 
 | File | Role |
@@ -22,7 +22,7 @@ GitHub Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Inpu
 | `backend/main.py` | Orchestrator (Drive queue mode and local test mode) |
 | `backend/episode_schema.py`, `common.py` | Script parser/validator and shared FFmpeg/text helpers |
 | `backend/get_refresh_token.py` | One-time helper that creates the Drive refresh token |
-| `.github/workflows/render_anime.yml` | The render job (`workflow_dispatch` / `repository_dispatch`) |
+| `.github/workflows/render_anime.yml` | The render job (starts on every new file in `episodes/`; also `workflow_dispatch`) |
 | `.github/workflows/pages.yml` | Publishes `frontend/` to GitHub Pages (anime.anxra.in) |
 
 ---
@@ -45,7 +45,6 @@ GitHub Pages (frontend/)  ──upload JSON──►  Google Drive /Episode_Inpu
    Then click **Publish app** (set it to "In production"). In *Testing* mode, Google expires refresh tokens after 7 days and your renders would stop working.
    Google will say the app is unverified. That is fine for personal use: on the sign-in screen click *Advanced → Go to app*.
 3. Go to **APIs & Services → Credentials → Create credentials → OAuth client ID → Web application**:
-   - **Authorized JavaScript origins:** `https://anime.anxra.in` (and `http://localhost:8000` for local testing)
    - **Authorized redirect URIs:** `http://127.0.0.1:8765/`
    - Copy the **Client ID** and **Client secret**.
 
@@ -77,28 +76,28 @@ Optional: under the **Variables** tab, add `AUTO_PRUNE_OLD` = `true` to delete t
 4. At your DNS provider (Cloudflare for anxra.in), add a **CNAME** record: name `anime`, target `<you>.github.io`, proxy **DNS only (grey cloud)**.
 5. When GitHub shows the domain as verified (10–30 min), tick **Enforce HTTPS**.
 
-Use `https://anime.anxra.in` as the *Authorized JavaScript origin* in step 2.
-
 ### 6. Create a GitHub token for the dashboard (1 min)
 Go to **GitHub → Settings → Developer settings → Fine-grained tokens → Generate new token**:
 - Repository access: **Only select repositories → anime-studio**
-- Permissions: **Actions: Read and write** (Metadata: Read is added automatically)
+- Permissions: **Contents: Read and write** and **Actions: Read and write** (Metadata: Read is added automatically)
 
 ### 7. Configure the dashboard (1 min)
-Open https://anime.anxra.in, click **Settings**, and enter the token, owner, repo, branch `main`, the Google **Client ID** and the **Drive root folder ID**.
-Click **Create / detect Drive folders**, then **Save**, then **Connect Drive**.
+Open https://anime.anxra.in, click **Settings**, paste the token and click **Save**. Owner, repo, branch and workflow are pre-filled.
+That is the only input ever needed: the browser remembers it permanently, and there is no Google login in the browser
+(the render job reaches Drive through the GitHub secrets from step 4).
 
-The token and settings live only in your browser's `localStorage`. Use **Clear all stored data** on shared computers.
+The token lives only in your browser's `localStorage`. Use **Clear all stored data** on shared computers.
+Uploaded images and music are stored in the repo's `assets/` folder. **In a public repo, anyone can see them.**
 
 ---
 
 ## Making an episode
 
-1. **Assets tab:** upload one transparent PNG per character. The filename becomes the character name (`Hero.png` → `Hero`). Upload background images (`Forest.jpg` → `BG: Forest`) and royalty-free audio. Name your theme songs `OP_Song.mp3`/`.mp4` and `ED_Song.mp3`/`.mp4`; anything else counts as BGM.
+1. **Assets tab:** upload from your computer once; files stay in the repo for every future episode. One transparent PNG per character. The filename becomes the character name (`Hero.png` → `Hero`). Upload background images (`Forest.jpg` → `BG: Forest`) and royalty-free audio. Name your theme songs `OP_Song.mp3`/`.mp4` and `ED_Song.mp3`/`.mp4`; anything else counts as BGM.
 2. **Cast tab:** click **Sync**, then pick a voice, pitch (`-8Hz` for deeper), rate (`+10%` for faster), screen position, flip and aura colour for each character.
-3. **Script tab:** paste a script, or click **Load sample**. The validator shows errors, the estimated runtime (20-min cap) and the expected number of Shorts as you type.
-4. **Render tab:** click **Generate Full Episode + Shorts**. The tracker shows each workflow step live.
-   A 20-minute episode takes roughly 1.5–3 hours on a 4-core runner. Results appear in Drive:
+3. **Script tab:** paste a script, or click **Load sample**. The validator shows errors, the estimated runtime (60-min cap) and the expected number of Shorts as you type.
+4. **Render tab:** click **Generate Full Episode + Shorts**. The script is saved to `episodes/` and the render starts by itself; the tracker shows each step live. You can close the page.
+   Rendering takes roughly 4–5× the video length (a 20-minute episode ≈ 1.5 h, a 50-minute lesson ≈ 4 h). GitHub stops any job after 6 hours, so keep one video under about 60 minutes. Results appear in Drive:
    - `/Completed_Episodes/EP01_Title.mp4` plus `EP01_Title_thumbnail.jpg`
    - `/Completed_Shorts/EP01_Title_Short1.mp4` … plus a `.txt` with a suggested title, description and hashtags
    - `/Logs/` holds the full render log of every run. A failed input is renamed `FAILED_…` instead of being retried forever.
@@ -160,7 +159,7 @@ To test the dashboard locally, run `cd frontend && python -m http.server 8000`.
 ## How it stays at ₹0 and inside the runner limits
 - **Memory:** each scene streams raw frames straight into an FFmpeg pipe and is written as its own `.mp4` chunk. Then RAM is freed (`gc.collect()`), and the chunks are joined losslessly with `ffmpeg -f concat -safe 0 -c copy`. Peak RAM stays around 1–2 GB, well under 7 GB.
 - **Time:** scenes render in parallel processes (one fewer than the core count), and expression/mouth sprites are cached. The job has a 350-minute timeout, and queue mode stops taking new episodes after 60% of its time budget.
-- **Size:** x264 `veryfast`, CRF 21, capped at 3.5 Mbps → a 20-minute episode comes to about 250–350 MB. The runner's temp files are deleted after each episode, and the input JSON is removed from the Drive queue once delivered.
+- **Size:** x264 `veryfast`, CRF 21, capped at 3.5 Mbps → a 20-minute episode comes to about 250–350 MB. The runner's temp files are deleted after each episode. Scripts stay in `episodes/` as a history (re-render one via **Actions → Render Anime Episode → Run workflow → episode_path**).
 - **Copyright:** voices come from Microsoft Edge neural TTS. Music is your own royalty-free tracks with a unique pitch/tempo variation, or a score generated from scratch.
 
 ## Troubleshooting
