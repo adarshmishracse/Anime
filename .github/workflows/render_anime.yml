@@ -107,11 +107,42 @@ jobs:
           if [ -z "$GDRIVE_ROOT_FOLDER_ID" ]; then echo "::error::Secret GDRIVE_ROOT_FOLDER_ID is missing"; exit 1; fi
           if [ -z "$GDRIVE_OAUTH_JSON" ] && [ -z "$GDRIVE_SERVICE_ACCOUNT_JSON" ]; then echo "::error::Secret GDRIVE_OAUTH_JSON is missing"; exit 1; fi
 
+      - name: Restore voice cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/tts_cache
+          key: tts-${{ github.run_id }}
+          restore-keys: tts-
+
       - name: Render episode + Shorts and upload to Drive
+        env:
+          TTS_CACHE_DIR: ${{ runner.temp }}/tts_cache
         run: |
           WORKERS=$(( $(nproc) > 2 ? $(nproc) - 1 : 2 ))
           echo "CPU cores: $(nproc), render workers: $WORKERS"
-          python backend/main.py --episode-id "$EPISODE_FILE_ID" --workers "$WORKERS"
+          mkdir -p "$TTS_CACHE_DIR" && touch "$RUNNER_TEMP/tts_marker"
+          # exit code 75 = only the free voice service failed; wait and retry (finished lines are cached)
+          for attempt in 1 2 3; do
+            set +e
+            python backend/main.py --episode-id "$EPISODE_FILE_ID" --workers "$WORKERS"
+            code=$?
+            set -e
+            if [ "$code" != "75" ]; then exit "$code"; fi
+            echo "Voice service busy (attempt $attempt); waiting 3 minutes before retrying ..."
+            sleep 180
+          done
+          exit 1
+
+      - name: Keep only this episode's voices
+        if: always()
+        run: find "$RUNNER_TEMP/tts_cache" -type f ! -newer "$RUNNER_TEMP/tts_marker" -delete 2>/dev/null || true
+
+      - name: Save voice cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/tts_cache
+          key: tts-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Disk / memory report
         if: always()

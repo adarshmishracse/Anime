@@ -85,6 +85,7 @@ class VoiceSynth:
         self.cache = Path(cache_dir)
         self.cache.mkdir(parents=True, exist_ok=True)
         self.allow_fallback = allow_fallback
+        self._last_call = 0.0
 
     @staticmethod
     def _fmt(value: str, unit: str) -> str:
@@ -120,6 +121,8 @@ class VoiceSynth:
         wav_path = self.cache / f"{key}.wav"
         meta_path = self.cache / f"{key}.json"
         if wav_path.exists() and meta_path.exists():
+            for f in (wav_path, meta_path):
+                os.utime(f)  # mark as used, so CI keeps only this episode's lines in its cache
             return json.loads(meta_path.read_text())
         last_err: Optional[Exception] = None
         samples = None
@@ -135,8 +138,12 @@ class VoiceSynth:
             cands.append((hv, clean))
         no_audio_only = True
         for cand_voice, cand_text in cands:
-            for attempt in range(5):
+            for attempt in range(8):
                 try:
+                    gap = time.time() - self._last_call  # be gentle with the free service (avoids rate limiting)
+                    if gap < 0.6:
+                        time.sleep(0.6 - gap)
+                    self._last_call = time.time()
                     mp3, words = asyncio.run(self._synth_async(cand_text, cand_voice, rate, pitch, volume))
                     samples = self._decode_mp3(mp3)
                     break
@@ -146,7 +153,7 @@ class VoiceSynth:
                     no_audio_only = no_audio_only and no_audio
                     if no_audio and attempt >= 1:
                         break  # this voice cannot say this text; try the next candidate
-                    wait = 2 ** attempt
+                    wait = min(60, 3 * 2 ** attempt)  # 3, 6, 12, 24, 48, 60, 60 s: rides out short outages
                     log.warning("TTS attempt %d failed for voice %s: %s (retry in %ss)", attempt + 1, cand_voice, exc, wait)
                     time.sleep(wait)
             if samples is not None:

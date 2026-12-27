@@ -74,7 +74,8 @@ def render_episode(episode_path: Path, assets_dir: Path, out_dir: Path, work_dir
     seed = int(hashlib.sha1(f"{episode['series']}|{episode['episode_number']}".encode()).hexdigest()[:8], 16)
 
     # 1. voices + timeline
-    synth = ae.VoiceSynth(work_dir / "tts", allow_fallback=allow_tts_fallback)
+    # TTS_CACHE_DIR is kept between CI runs, so a retried render does not regenerate finished lines
+    synth = ae.VoiceSynth(os.environ.get("TTS_CACHE_DIR") or (work_dir / "tts"), allow_fallback=allow_tts_fallback)
     timeline = ae.build_timeline(episode, synth)
     (work_dir / "timeline.json").write_text(json.dumps(timeline, indent=1))
     log.info("Timeline: %.1f s (%.1f min) in %d scenes", timeline["duration"], timeline["duration"] / 60, len(timeline["scenes"]))
@@ -193,6 +194,7 @@ def run_drive(args) -> int:
     started = time.time()
     budget = args.max_minutes * 60
     failures = 0
+    tts_failures = 0
     for item in items:
         if time.time() - started > budget * 0.6 and item is not items[0]:
             log.warning("Time budget nearly used; leaving %s for the next run", item["name"])
@@ -231,6 +233,8 @@ def run_drive(args) -> int:
             log.info("Done: %s delivered to Google Drive", item["name"])
         except Exception as exc:  # noqa: BLE001
             failures += 1
+            if "edge-tts failed" in str(exc):
+                tts_failures += 1
             log.error("FAILED %s: %s\n%s", item["name"], exc, traceback.format_exc())
             github_error(f"Render failed: {item['name']}", f"{type(exc).__name__}: {exc}")
             if "id" in item:
@@ -247,6 +251,8 @@ def run_drive(args) -> int:
             except Exception as exc:  # noqa: BLE001
                 log.warning("Could not upload log: %s", exc)
             shutil.rmtree(root, ignore_errors=True)  # free runner disk
+    if failures and failures == tts_failures:
+        return 75  # only the voice service failed: the workflow waits and retries (finished lines are cached)
     return 1 if failures else 0
 
 
