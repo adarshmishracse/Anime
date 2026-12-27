@@ -1,0 +1,740 @@
+{
+ "title": "बेरोजगार दोस्तों की इमरजेंसी मीटिंग",
+ "series": "Comedy video",
+ "episode_number": 1,
+ "op_song": null,
+ "ed_song": null,
+ "bgm": [],
+ "bgm_volume_db": -22,
+ "settings": {
+  "letterbox": true,
+  "subtitles": true,
+  "shorts_count": "0",
+  "default_particles": "none"
+ },
+ "characters": {
+  "Chintu": {
+   "voice": "hi-IN-MadhurNeural",
+   "pitch": "+10Hz",
+   "rate": "+0%",
+   "position": "auto",
+   "flip": false,
+   "aura_color": "#ffb347"
+  },
+  "Pappu": {
+   "voice": "hi-IN-MadhurNeural"
+  },
+  "Bunty": {
+   "voice": "hi-IN-MadhurNeural"
+  },
+  "Raju": {
+   "voice": "hi-IN-MadhurNeural",
+   "pitch": "+10Hz",
+   "rate": "+0%",
+   "position": "auto",
+   "flip": false,
+   "aura_color": "#ffb347"
+  }
+ },
+ "scenes": [
+  {
+   "id": "1",
+   "lines": [
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "चार बेरोजगार दोस्त एक कमरे में बैठे थे। सबके पास डिग्री थी, लेकिन नौकरी किसी के पास नहीं थी।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "भाइयों, आज की मीटिंग बहुत जरूरी है। अब ऐसे नहीं चलेगा!",
+     "actions": [],
+     "voice": "hi-IN-MadhurNeural",
+     "moves": [
+      "enter_left"
+     ]
+    },
+    {
+     "char": "Pappu",
+     "expr": "neutral",
+     "dialogue": "बिल्कुल भाई, पहले बता चाय कौन पिलाएगा?",
+     "actions": [],
+     "voice": "hi-IN-MadhurNeural",
+     "moves": [
+      "enter_right"
+     ]
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "चाय छोड़, पहले बता नौकरी किसकी लग गई?",
+     "actions": [],
+     "voice": "hi-IN-MadhurNeural"
+    },
+    {
+     "char": "Raju",
+     "expr": "happy",
+     "dialogue": "मेरी लग गई भाई!",
+     "actions": [],
+     "voice": "hi-IN-MadhurNeural"
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "सच में? कहाँ लग गई तेरी नौकरी?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "smirk",
+     "dialogue": "घरवालों ने राशन की दुकान पर उधार बंद करवा दिया।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "shocked",
+     "dialogue": "साले, तेरी नौकरी नहीं लगी, तेरी इज्जत गिरवी रखी गई है!",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "2",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "हम चारों ग्रेजुएट हैं, लेकिन कमाते एक रुपया भी नहीं।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "गलत बोल रहा है, मैं रोज पचास रुपये कमाता हूँ।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "shocked",
+     "dialogue": "कहाँ से?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "मम्मी से।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "angry",
+     "dialogue": "भाई तेरी तो सरकारी नौकरी है, घर में!",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "चलो आज से हम अपना बिजनेस शुरू करेंगे।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "happy",
+     "dialogue": "बिल्कुल! मैं CEO बनूँगा।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "और काम कौन करेगा?",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "neutral",
+     "dialogue": "वो बाद में HR से पूछ लेंगे।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "3",
+   "lines": [
+    {
+     "char": "Raju",
+     "expr": "happy",
+     "dialogue": "मेरे पास एक शानदार बिजनेस आइडिया है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "बता, इस बार कोई ढंग की बात करना।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "smirk",
+     "dialogue": "हम एक कोचिंग सेंटर खोलेंगे।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "किस चीज की कोचिंग देंगे?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "happy",
+     "dialogue": "बेरोजगार कैसे बनें, इसकी!",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "happy",
+     "dialogue": "भाई इसमें तो हम चारों एक्सपर्ट हैं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "लेकिन बच्चों को पढ़ाएगा कौन?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "smirk",
+     "dialogue": "पढ़ाई छोड़, पहले एडमिशन फीस ले लेंगे।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "वाह! बिना पढ़ाए कमाई, यही तो असली स्टार्टअप है।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "4",
+   "lines": [
+    {
+     "char": "Pappu",
+     "expr": "neutral",
+     "dialogue": "एक मिनट, मेरे पापा ने आज सुबह मुझसे एक सवाल पूछा।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "क्या पूछा?",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "angry",
+     "dialogue": "बेटा, जिंदगी में करना क्या है?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "तूने क्या जवाब दिया?",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "smirk",
+     "dialogue": "मैंने कहा, पापा पहले आप बताओ, मुझे पैदा क्यों किया था?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "shocked",
+     "dialogue": "फिर क्या हुआ?",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "angry",
+     "dialogue": "उसके बाद मेरा भविष्य छोड़ो, मेरा वर्तमान लाल हो गया।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "भाई, तेरे पापा तो मोटिवेशनल स्पीकर निकले।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "5",
+   "lines": [
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "मेरे पास इससे भी बड़ा बिजनेस आइडिया है।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "neutral",
+     "dialogue": "अब तू क्या बेचेगा?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "हम ऑनलाइन मोटिवेशनल वीडियो बनाएंगे।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "तुझे मोटिवेशन कौन देगा?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "मैं खुद दूँगा।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "smirk",
+     "dialogue": "जिसकी खुद की जिंदगी बर्बाद है, वो दूसरों को बचाएगा?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "angry",
+     "dialogue": "भाई, डॉक्टर खुद बीमार हो सकता है या नहीं?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "smirk",
+     "dialogue": "हो सकता है, लेकिन तू डॉक्टर कब बना?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "जब से पापा ने मेरा फोन छीनकर मुझे मरीज बनाया है।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "6",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "चलो अब सीरियस होकर अपनी जिंदगी के बारे में सोचते हैं।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "happy",
+     "dialogue": "बिल्कुल, मैं कल से सुबह पाँच बजे उठूँगा।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "smirk",
+     "dialogue": "पिछले तीन साल से तू कल ही तो उठ रहा है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "मैंने तो नया रूटीन बना लिया है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "क्या है तेरा रूटीन?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "सुबह उठना, मोबाइल चलाना, खाना खाना और सो जाना।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "shocked",
+     "dialogue": "भाई ये रूटीन नहीं, जिंदगी का स्क्रीनसेवर है!",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "happy",
+     "dialogue": "और सबसे बड़ी बात, इसमें कोई मेहनत नहीं है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "इसीलिए तो तुम सबकी जिंदगी में कोई प्रोग्रेस नहीं है।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "7",
+   "lines": [
+    {
+     "char": "Raju",
+     "expr": "neutral",
+     "dialogue": "अच्छा बता, तेरी जिंदगी में कौन सी प्रोग्रेस हुई?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "मैंने पिछले हफ्ते एक कंपनी में इंटरव्यू दिया था।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "shocked",
+     "dialogue": "फिर?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "उन्होंने कहा हम तुम्हें कॉल करेंगे।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "तो कॉल आया?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "हाँ, रिचार्ज खत्म होने का मैसेज आया था।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "happy",
+     "dialogue": "मतलब कंपनी ने भी तुझसे संपर्क तोड़ दिया।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "smirk",
+     "dialogue": "भाई, तेरा रिजेक्शन भी डिजिटल इंडिया में आ गया।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "तुम लोग दोस्त हो या मेरी असफलता के न्यूज चैनल?",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "8",
+   "lines": [
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "तभी चारों ने फैसला किया कि अब कुछ बड़ा करना पड़ेगा।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "मैं कहता हूँ हम चारों मिलकर विदेश चलते हैं।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "shocked",
+     "dialogue": "पैसे कहाँ से आएंगे?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "पैसे की चिंता मत कर, पापा से मांग लेंगे।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "angry",
+     "dialogue": "तेरे पापा ने तो तुझे घर से निकालने की तैयारी कर रखी है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "विदेश जाने के लिए पासपोर्ट भी चाहिए।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "पासपोर्ट नहीं है तो क्या हुआ, आधार कार्ड तो है।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "shocked",
+     "dialogue": "भाई, विदेश जा रहा है या राशन लेने?",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "smirk",
+     "dialogue": "इसको पहले घर से बाहर निकलने का वीजा चाहिए।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "9",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "बस! आज इस मीटिंग में एक फैसला होकर रहेगा।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "neutral",
+     "dialogue": "बता भाई, क्या फैसला है?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "हम कल से नौकरी ढूँढने निकलेंगे।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "shocked",
+     "dialogue": "कल से क्यों? आज क्यों नहीं?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "आज तो रविवार है भाई।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "happy",
+     "dialogue": "और कल सोमवार है, सोमवार से नई जिंदगी शुरू।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "हर सोमवार तुम्हारी नई जिंदगी आती है, पुरानी कहाँ जाती है?",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "smirk",
+     "dialogue": "भाई, पुरानी जिंदगी भी बेरोजगार है, नई को क्या नौकरी मिलेगी?",
+     "actions": []
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "चारों ने फिर एक दूसरे की तरफ देखा और जोर से हँस पड़े।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village"
+  },
+  {
+   "id": "10",
+   "lines": [
+    {
+     "char": "Raju",
+     "expr": "neutral",
+     "dialogue": "एक बात बताओ, हम इतने पढ़े लिखे होकर भी यहाँ क्यों बैठे हैं?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "क्योंकि कमरे का किराया चार हिस्सों में बँटता है।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "happy",
+     "dialogue": "और अकेले रहने पर पूरा किराया देना पड़ेगा।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "मतलब हमारी दोस्ती का आधार पैसा है?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "smirk",
+     "dialogue": "नहीं भाई, हमारी मजबूरी का नाम दोस्ती है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "कम से कम कोई तो है जो हमारी तरह बर्बाद है।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "happy",
+     "dialogue": "सही कहा, अकेले बेरोजगार होना दुख है, चारों साथ हों तो मनोरंजन है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "चलो भाई, अब सच में कुछ करते हैं।",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "shocked",
+     "dialogue": "रुको! एक जरूरी बात तो बताना भूल ही गया।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "अब क्या हुआ?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "smirk",
+     "dialogue": "जिस कमरे में हम बैठे हैं, उसका किराया आज देना है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "कितना?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "neutral",
+     "dialogue": "चार हजार।",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "shocked",
+     "dialogue": "मेरे पास तो चार रुपये भी नहीं हैं!",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "angry",
+     "dialogue": "तुम तीनों ने मुझे पहले क्यों नहीं बताया?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "क्योंकि मकान मालिक को तेरा नाम बता दिया था।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "मतलब मैं अकेला बेरोजगार नहीं, अकेला कर्जदार भी हूँ!",
+     "actions": [
+      "dramatic_zoom"
+     ],
+     "moves": [
+      "recoil"
+     ]
+    },
+    {
+     "char": "Pappu",
+     "expr": "happy",
+     "dialogue": "भाइयों, मीटिंग खत्म करो, अब असली भागने का प्लान बनाओ!",
+     "actions": []
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "और इस तरह देश के चार भविष्य फिर से अपने वर्तमान से भाग गए।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "वैसे कल फिर मीटिंग रख लें?",
+     "actions": []
+    },
+    {
+     "char": "Raju",
+     "expr": "happy",
+     "dialogue": "बिल्कुल! अगली मीटिंग का एजेंडा होगा, किराया कौन देगा?",
+     "actions": []
+    },
+    {
+     "char": "Pappu",
+     "expr": "angry",
+     "dialogue": "पहले चाय पिला, फिर देश की अर्थव्यवस्था सुधारेंगे!",
+     "actions": []
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "NXRA पर मिलते रहिए, क्योंकि यहाँ बेरोजगारी भी हँसकर काटी जाती है।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Village",
+   "short_worthy": true
+  }
+ ],
+ "created_at": "2026-12-27T08:22:42.319Z"
+}
