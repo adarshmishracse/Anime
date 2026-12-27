@@ -107,6 +107,12 @@ jobs:
           if [ -z "$GDRIVE_ROOT_FOLDER_ID" ]; then echo "::error::Secret GDRIVE_ROOT_FOLDER_ID is missing"; exit 1; fi
           if [ -z "$GDRIVE_OAUTH_JSON" ] && [ -z "$GDRIVE_SERVICE_ACCOUNT_JSON" ]; then echo "::error::Secret GDRIVE_OAUTH_JSON is missing"; exit 1; fi
 
+      - name: Cache offline Piper voices
+        uses: actions/cache@v4
+        with:
+          path: backend/models/piper
+          key: piper-voices-v1
+
       - name: Restore voice cache
         uses: actions/cache/restore@v4
         with:

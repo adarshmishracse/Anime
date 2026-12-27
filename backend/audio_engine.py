@@ -78,14 +78,102 @@ def soft_limit(x: np.ndarray, ceiling_db: float = -1.0) -> np.ndarray:
 
 
 # ======================================================================================
-# Voices (edge-tts)
+# Voices: edge-tts (online neural voices) with Piper (offline, unlimited) as the backup engine
 # ======================================================================================
+class EdgeUnavailable(RuntimeError):
+    """The free online voice service refused or dropped requests; switch the episode to Piper."""
+
+
+PIPER_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
+PIPER_POOLS = {
+    ("hi", "m"): ["hi_IN-pratham-medium", "hi_IN-rohan-medium"],
+    ("hi", "f"): ["hi_IN-priyamvada-medium"],
+    ("en", "m"): ["en_US-ryan-high", "en_US-joe-medium", "en_US-john-medium", "en_US-bryce-medium", "en_US-norman-medium"],
+    ("en", "f"): ["en_US-lessac-high", "en_US-amy-medium", "en_US-kristin-medium", "en_US-hfc_female-medium"],
+}
+FEMALE_VOICE_NAMES = ("aria", "jenny", "ana", "emma", "sonia", "nanami", "swara", "ava", "michelle", "libby")
+DEFAULT_PIPER_DIR = Path(__file__).resolve().parent / "models" / "piper"
+
+
 class VoiceSynth:
-    def __init__(self, cache_dir: str | Path, allow_fallback: bool = False):
+    def __init__(self, cache_dir: str | Path, allow_fallback: bool = False, engine: Optional[str] = None):
         self.cache = Path(cache_dir)
         self.cache.mkdir(parents=True, exist_ok=True)
         self.allow_fallback = allow_fallback
         self._last_call = 0.0
+        # auto: online voices first; at the first refusal the whole episode is redone with Piper (consistent voices)
+        self.engine = (engine or os.environ.get("TTS_ENGINE") or "auto").lower()
+        self.piper_dir = Path(os.environ.get("PIPER_DIR") or DEFAULT_PIPER_DIR)
+        self._piper_models: Dict[str, Any] = {}
+        self._piper_assign: Dict[str, tuple] = {}
+
+    # ------------------------------------------------------------------ Piper (offline)
+    def _piper_model(self, name: str):
+        if name in self._piper_models:
+            return self._piper_models[name]
+        import urllib.request
+        from piper import PiperVoice  # type: ignore
+
+        self.piper_dir.mkdir(parents=True, exist_ok=True)
+        lang, rest = name.split("-", 1)
+        speaker, quality = rest.rsplit("-", 1)
+        for ext in (".onnx", ".onnx.json"):
+            dst = self.piper_dir / f"{name}{ext}"
+            if not dst.exists():
+                url = f"{PIPER_BASE}/{lang.split('_')[0]}/{lang}/{speaker}/{quality}/{name}{ext}"
+                log.info("Downloading Piper voice %s", url)
+                tmp = dst.with_suffix(dst.suffix + ".part")
+                for attempt in range(4):
+                    try:
+                        urllib.request.urlretrieve(url, tmp)
+                        break
+                    except Exception:  # noqa: BLE001
+                        if attempt == 3:
+                            raise
+                        time.sleep(5 * (attempt + 1))
+                tmp.replace(dst)
+        model = PiperVoice.load(str(self.piper_dir / f"{name}.onnx"))
+        self._piper_models[name] = model
+        return model
+
+    def _piper_voice_for(self, voice: str, pitch: str, text: str) -> tuple:
+        """Map an edge voice (+pitch) to a Piper model; different characters get different models/pitches."""
+        key = f"{voice}|{pitch}"
+        if key not in self._piper_assign:
+            lang = "hi" if voice.lower().startswith("hi-") or re.search(r"[\u0900-\u097F]", text) else "en"
+            gender = "f" if any(n in voice.lower() for n in FEMALE_VOICE_NAMES) else "m"
+            pool = PIPER_POOLS[(lang, gender)]
+            used = sum(1 for v in self._piper_assign.values() if v[2] == (lang, gender))
+            m = re.match(r"\s*([+-]?\d+)", pitch or "0")
+            hz = int(m.group(1)) if m else 0
+            factor = max(0.82, min(1.22, 1.0 + hz / 200.0))
+            self._piper_assign[key] = (pool[used % len(pool)], factor, (lang, gender))
+            log.info("Piper voice for %s: %s (pitch x%.2f)", key, pool[used % len(pool)], factor)
+        return self._piper_assign[key]
+
+    def _synth_piper(self, text: str, voice: str, rate: str, pitch: str) -> np.ndarray:
+        from piper import SynthesisConfig  # type: ignore
+
+        model_name, factor, _ = self._piper_voice_for(voice, pitch, text)
+        model = self._piper_model(model_name)
+        m = re.match(r"\s*([+-]?\d+)", rate or "0")
+        pct = int(m.group(1)) if m else 0
+        length_scale = max(0.5, min(2.0, 1.0 / max(0.3, 1.0 + pct / 100.0)))
+        chunks = list(model.synthesize(text, syn_config=SynthesisConfig(length_scale=length_scale, sentence_silence=0.15)))
+        if not chunks:
+            raise RuntimeError("Piper produced no audio")
+        sr = chunks[0].sample_rate
+        x = np.concatenate([c.audio_float_array.astype(np.float32) for c in chunks])
+        g = math.gcd(int(sr), AUDIO_SR)
+        x = signal.resample_poly(x, AUDIO_SR // g, int(sr) // g).astype(np.float32)
+        if abs(factor - 1.0) > 0.01:  # pitch shift, duration kept
+            proc = subprocess.run(
+                [ffmpeg_bin(), "-hide_banner", "-loglevel", "error", "-f", "f32le", "-ar", str(AUDIO_SR), "-ac", "1",
+                 "-i", "pipe:0", "-af", f"asetrate={int(AUDIO_SR * factor)},aresample={AUDIO_SR},atempo={1 / factor:.5f}",
+                 "-f", "f32le", "pipe:1"], input=x.tobytes(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            if proc.returncode == 0 and proc.stdout:
+                x = np.frombuffer(proc.stdout, dtype=np.float32).copy()
+        return x
 
     @staticmethod
     def _fmt(value: str, unit: str) -> str:
@@ -100,6 +188,8 @@ class VoiceSynth:
         import edge_tts  # type: ignore
 
         kwargs = dict(rate=self._fmt(rate, "%"), pitch=self._fmt(pitch, "Hz"), volume=self._fmt(volume, "%"))
+        if self.engine == "auto":  # fail fast: a hanging online service should not delay the offline switch
+            kwargs.update(connect_timeout=8, receive_timeout=20, max_retries=0)
         try:
             comm = edge_tts.Communicate(text, voice, boundary="WordBoundary", **kwargs)
         except TypeError:  # older edge-tts versions
@@ -117,13 +207,25 @@ class VoiceSynth:
         return bytes(audio), words
 
     def synthesize(self, text: str, voice: str, rate: str = "+0%", pitch: str = "+0Hz", volume: str = "+0%") -> Dict[str, Any]:
-        key = hashlib.sha1(f"{voice}|{rate}|{pitch}|{volume}|{text}".encode()).hexdigest()[:20]
+        if self.engine == "piper":
+            model_name, factor, _ = self._piper_voice_for(voice, pitch, text)
+            key = hashlib.sha1(f"piper|{model_name}|{factor:.3f}|{rate}|{text}".encode()).hexdigest()[:20]
+        else:
+            key = hashlib.sha1(f"{voice}|{rate}|{pitch}|{volume}|{text}".encode()).hexdigest()[:20]
         wav_path = self.cache / f"{key}.wav"
         meta_path = self.cache / f"{key}.json"
         if wav_path.exists() and meta_path.exists():
             for f in (wav_path, meta_path):
                 os.utime(f)  # mark as used, so CI keeps only this episode's lines in its cache
             return json.loads(meta_path.read_text())
+        if self.engine == "piper":
+            samples = self._trim_silence(self._synth_piper(text, voice, rate, pitch))
+            words = self._estimate_words(text, len(samples) / AUDIO_SR)
+            write_wav(wav_path, samples)
+            meta = {"path": str(wav_path), "duration": len(samples) / AUDIO_SR, "words": words}
+            meta_path.write_text(json.dumps(meta))
+            return meta
+        auto = self.engine == "auto"
         last_err: Optional[Exception] = None
         samples = None
         words: List[Dict[str, Any]] = []
@@ -138,7 +240,7 @@ class VoiceSynth:
             cands.append((hv, clean))
         no_audio_only = True
         for cand_voice, cand_text in cands:
-            for attempt in range(8):
+            for attempt in range(2 if auto else 8):
                 try:
                     gap = time.time() - self._last_call  # be gentle with the free service (avoids rate limiting)
                     if gap < 0.6:
@@ -161,6 +263,8 @@ class VoiceSynth:
                     log.warning("TTS used %s for line: %s", cand_voice, text[:60])
                 break
         if samples is None:
+            if auto:
+                raise EdgeUnavailable(f"online voice failed: {last_err}")
             if self.allow_fallback:
                 log.error("Using synthetic babble fallback for line: %s", text[:60])
                 samples, words = self._babble(text, rate), []

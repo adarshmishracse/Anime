@@ -76,7 +76,14 @@ def render_episode(episode_path: Path, assets_dir: Path, out_dir: Path, work_dir
     # 1. voices + timeline
     # TTS_CACHE_DIR is kept between CI runs, so a retried render does not regenerate finished lines
     synth = ae.VoiceSynth(os.environ.get("TTS_CACHE_DIR") or (work_dir / "tts"), allow_fallback=allow_tts_fallback)
-    timeline = ae.build_timeline(episode, synth)
+    try:
+        timeline = ae.build_timeline(episode, synth)
+    except ae.EdgeUnavailable as exc:
+        # the free online voice service is refusing requests: redo every line with the offline Piper voices,
+        # so the whole episode keeps consistent voices and nothing depends on the network any more
+        log.warning("%s -> switching this episode to offline Piper voices", exc)
+        synth.engine = "piper"
+        timeline = ae.build_timeline(episode, synth)
     (work_dir / "timeline.json").write_text(json.dumps(timeline, indent=1))
     log.info("Timeline: %.1f s (%.1f min) in %d scenes", timeline["duration"], timeline["duration"] / 60, len(timeline["scenes"]))
 
