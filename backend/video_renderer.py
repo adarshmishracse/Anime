@@ -52,12 +52,16 @@ class AssetLibrary:
         self.work.mkdir(parents=True, exist_ok=True)
         self.images: Dict[str, Path] = {}
         self.audio: Dict[str, Path] = {}
+        self.kind_files: Dict[str, List[Path]] = {"characters": [], "backgrounds": []}
         if self.root.exists():
             for p in sorted(self.root.rglob("*")):
                 if not p.is_file():
                     continue
                 ext = p.suffix.lower()
                 if ext in IMAGE_EXT:
+                    kind = p.parent.name.lower()
+                    if kind in ("characters", "backgrounds"):
+                        self.kind_files[kind].append(p)
                     self.images.setdefault(p.stem.lower(), p)
                     self.images.setdefault(p.name.lower(), p)
                 elif ext in AUDIO_EXT:

@@ -209,6 +209,44 @@ document.querySelectorAll('.dropzone').forEach((dz) => {
   dz.addEventListener('drop', (e) => { e.preventDefault(); dz.classList.remove('drag'); handleUploads(dz.dataset.kind, [...e.dataTransfer.files]); });
 });
 
+// ---- naming: the file name is how the video finds an image (Chintu.png -> Char: Chintu, Village.jpg -> BG: Village)
+function looksUnnamed(fileStem) {
+  return !/[A-Za-z\u0900-\u097F]{3,}/.test(fileStem) || /^(img|pxl|dsc|image|screenshot|photo|whatsapp|wa)[-_ ]?\d/i.test(fileStem);
+}
+function scriptNames(kind) {
+  const txt = $('scriptText').value || '';
+  const re = kind === 'backgrounds' ? /\b(?:BG|Background|Shot)\s*:\s*([^|\]\n]+)/gi : /\b(?:Char|Character)\s*:\s*([^|\]\n]+)/gi;
+  const out = new Set(kind === 'characters' ? Object.keys(state.cast) : []);
+  let m; while ((m = re.exec(txt))) { const n = m[1].trim(); if (n && !isNarrator(n)) out.add(n); }
+  const have = new Set((state.assets[kind] || []).map((f) => stem(f.name).toLowerCase()));
+  return [...out].filter((n) => !have.has(n.toLowerCase()));
+}
+function askName(kind, fileOrUrl, current) {
+  return new Promise((resolve) => {
+    const url = typeof fileOrUrl === 'string' ? fileOrUrl : URL.createObjectURL(fileOrUrl);
+    $('namePreview').src = url;
+    $('nameTitle').textContent = kind === 'backgrounds' ? 'Name this background' : kind === 'characters' ? 'Who is this character?' : 'Name this file';
+    $('nameHint').textContent = kind === 'characters'
+      ? 'Type the name exactly as in your script (Char: ...). A pose? Add it: Chintu_angry'
+      : kind === 'backgrounds' ? 'Type the name used in your script (BG: ...)' : '';
+    const names = scriptNames(kind);
+    $('nameSuggest').innerHTML = names.map((n) => `<option value="${esc(n)}">`).join('');
+    $('nameChips').innerHTML = names.slice(0, 12).map((n) => `<button type="button" class="pill bg-slate-700 hover:bg-pink-700" data-chip="${esc(n)}">${esc(n)}</button>`).join('');
+    $('nameChips').querySelectorAll('[data-chip]').forEach((b) => b.onclick = () => { $('nameInput').value = b.dataset.chip; });
+    $('nameInput').value = current || '';
+    $('nameModal').classList.add('open');
+    setTimeout(() => $('nameInput').focus(), 50);
+    const done = (val) => {
+      $('nameModal').classList.remove('open');
+      if (typeof fileOrUrl !== 'string') URL.revokeObjectURL(url);
+      resolve(val);
+    };
+    $('nameOk').onclick = () => done(($('nameInput').value || '').trim().replace(/[\\/:*?"<>|#%]+/g, '_') || null);
+    $('nameSkip').onclick = () => done(null);
+    $('nameInput').onkeydown = (e) => { if (e.key === 'Enter') $('nameOk').click(); };
+  });
+}
+
 async function handleUploads(kind, files) {
   if (!files.length) return;
   if (!state.settings.ghToken) { openSettings(); return toast('Paste your GitHub token in Settings first (only once)', 'error'); }
@@ -216,7 +254,11 @@ async function handleUploads(kind, files) {
   for (const file of files) {
     if (kind === 'characters' && !/\.(png|webp)$/i.test(file.name)) { toast(`${file.name}: characters must be PNG with transparency`, 'error'); continue; }
     if (file.size > 45 * 1024 * 1024) { toast(`${file.name} is over 45 MB - please compress it`, 'error'); continue; }
-    const name = file.name.replace(/[\\/:*?"<>|#%]+/g, '_');
+    let name = file.name.replace(/[\\/:*?"<>|#%]+/g, '_');
+    if (kind !== 'audio' && looksUnnamed(stem(name))) {
+      const chosen = await askName(kind, file, '');
+      if (chosen) name = chosen + name.slice(name.lastIndexOf('.')).toLowerCase();
+    }
     const row = document.createElement('div');
     row.className = 'card py-2';
     row.innerHTML = `<div class="flex text-sm mb-1"><span>${esc(name)}</span><span class="ml-auto text-slate-400">${fmtBytes(file.size)}</span></div><div class="progress"><div style="width:0%"></div></div>`;
@@ -248,8 +290,9 @@ async function refreshAssets(quiet = false) {
     for (const kind of ['characters', 'backgrounds', 'audio']) {
       const files = await listRepoDir(`assets/${kind}`);
       state.assets[kind] = files;
-      $(`list-${kind}`).innerHTML = files.map((x) => `<li><span class="tag">${esc(stem(x.name))}</span><a href="${esc(x.html_url)}" target="_blank" rel="noopener" class="truncate">${esc(x.name)}</a><span class="ml-auto text-slate-500">${fmtBytes(x.size)}</span><button data-del="${esc(x.path)}" data-sha="${x.sha}" class="text-red-400 hover:text-red-300" title="Delete">✕</button></li>`).join('') || '<li class="text-slate-500">No files yet</li>';
+      $(`list-${kind}`).innerHTML = files.map((x) => `<li><span class="tag">${esc(stem(x.name))}</span><a href="${esc(x.html_url)}" target="_blank" rel="noopener" class="truncate">${esc(x.name)}</a><span class="ml-auto text-slate-500">${fmtBytes(x.size)}</span><button data-ren="${esc(x.path)}" data-kind="${kind}" data-sha="${x.sha}" data-url="${esc(x.download_url || '')}" class="text-slate-300 hover:text-white" title="Rename">✏️</button><button data-del="${esc(x.path)}" data-sha="${x.sha}" class="text-red-400 hover:text-red-300" title="Delete">✕</button></li>`).join('') || '<li class="text-slate-500">No files yet</li>';
     }
+    document.querySelectorAll('[data-ren]').forEach((b) => b.onclick = () => renameAsset(b.dataset.ren, b.dataset.kind, b.dataset.sha, b.dataset.url));
     document.querySelectorAll('[data-del]').forEach((b) => b.onclick = async () => {
       if (!confirm('Delete this file?')) return;
       try {
@@ -264,6 +307,27 @@ async function refreshAssets(quiet = false) {
   } catch (e) { if (!quiet) toast(e.message, 'error'); }
 }
 $('btnRefreshAssets').onclick = () => refreshAssets();
+
+async function renameAsset(path, kind, sha, url) {
+  const oldName = path.split('/').pop();
+  const ext = oldName.slice(oldName.lastIndexOf('.')).toLowerCase();
+  const chosen = await askName(kind, kind === 'audio' ? '' : url, stem(oldName));
+  if (!chosen || chosen + ext === oldName) return;
+  const newPath = `assets/${kind}/${chosen}${ext}`;
+  try {
+    toast(`Renaming to ${chosen}${ext} ...`);
+    const blob = await gh(`/git/blobs/${sha}`); // works for big files, unlike the contents API
+    const existing = (state.assets[kind] || []).find((f) => f.name === `${chosen}${ext}`);
+    await putRepoFile(newPath, blob.content.replace(/\n/g, ''), `Rename ${oldName} -> ${chosen}${ext}`, existing && existing.sha);
+    await gh(`/contents/${repoPath(path)}`, {
+      method: 'DELETE', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: `Rename ${oldName} -> ${chosen}${ext}`, sha, branch: setting('ghBranch') }),
+    });
+    if (kind === 'characters') { const c = baseCharacterName(chosen); if (!state.cast[c]) { state.cast[c] = defaultCast(c); saveCast(); } }
+    toast(`Renamed to ${chosen}${ext}`, 'ok');
+  } catch (e) { toast(e.message, 'error'); }
+  refreshAssets();
+}
 
 function fillSongSelects() {
   const audio = state.assets.audio.map((a) => a.name);

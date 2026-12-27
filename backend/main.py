@@ -59,6 +59,40 @@ def needed_asset_names(episode: Dict[str, Any]) -> set:
     return names
 
 
+def auto_assign_assets(episode: Dict[str, Any], assets) -> None:
+    """Phone uploads often have names like 1000190386.png. When a character/background has no image with
+    its name, use the uploaded images that match no name, in a fixed order (same result in every process)."""
+    names = [n.lower() for n in episode["characters"]]
+
+    def claimed(p: Path) -> bool:
+        st = p.stem.lower()
+        return any(st == n or st.startswith((n + "_", n + "-", n + " ")) for n in names)
+
+    free_chars = sorted({p for p in assets.kind_files["characters"] if not claimed(p)}, key=lambda p: p.name.lower())
+    for name, cfg in episode["characters"].items():
+        if assets.find_image(cfg.get("image") or name) or assets.find_image(name):
+            continue
+        if not free_chars:
+            break
+        p = free_chars.pop(0)
+        cfg["image"] = p.stem
+        log.warning("No image named '%s': using uploaded %s (rename it to %s.png to choose yourself)", name, p.name, name)
+
+    bg_names = []
+    for sc in episode["scenes"]:
+        if sc["bg"] not in bg_names and not assets.find_image(sc["bg"]):
+            bg_names.append(sc["bg"])
+    bg_stems = {sc["bg"].lower() for sc in episode["scenes"]}
+    free_bgs = sorted({p for p in assets.kind_files["backgrounds"] if p.stem.lower() not in bg_stems},
+                      key=lambda p: p.name.lower())
+    if bg_names and free_bgs:
+        mapping = {b: free_bgs[i % len(free_bgs)].stem for i, b in enumerate(bg_names)}
+        for sc in episode["scenes"]:
+            if sc["bg"] in mapping:
+                sc["bg"] = mapping[sc["bg"]]
+        log.warning("Backgrounds without a matching image now use uploaded images: %s", mapping)
+
+
 def render_episode(episode_path: Path, assets_dir: Path, out_dir: Path, work_dir: Path, workers: int,
                    skip_shorts: bool = False, allow_tts_fallback: bool = False, resume: bool = False) -> Dict[str, Any]:
     t0 = time.time()
@@ -71,6 +105,7 @@ def render_episode(episode_path: Path, assets_dir: Path, out_dir: Path, work_dir
     work_dir.mkdir(parents=True, exist_ok=True)
     out_dir.mkdir(parents=True, exist_ok=True)
     assets = vr.AssetLibrary(assets_dir, work_dir / "generated")
+    auto_assign_assets(episode, assets)
     seed = int(hashlib.sha1(f"{episode['series']}|{episode['episode_number']}".encode()).hexdigest()[:8], 16)
 
     # 1. voices + timeline

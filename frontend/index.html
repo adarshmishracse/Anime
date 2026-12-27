@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Anime Studio - Episode &amp; Shorts Generator</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
   <!-- Header -->
@@ -187,6 +187,22 @@
   </div>
 
   <!-- JSON modal -->
+  <!-- Name dialog: phone photos have number names; the file name must be the character/background name -->
+  <div id="nameModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-5">
+      <h2 id="nameTitle" class="text-lg font-bold mb-2">Who is this?</h2>
+      <img id="namePreview" alt="" class="w-full max-h-64 object-contain rounded bg-slate-800 mb-3" />
+      <p id="nameHint" class="text-xs text-slate-400 mb-2"></p>
+      <input id="nameInput" list="nameSuggest" class="input w-full" autocomplete="off" />
+      <datalist id="nameSuggest"></datalist>
+      <div id="nameChips" class="flex flex-wrap gap-2 mt-2"></div>
+      <div class="mt-4 flex gap-2">
+        <button id="nameOk" class="btn-primary">Save</button>
+        <button id="nameSkip" class="btn-secondary">Keep file name</button>
+      </div>
+    </div>
+  </div>
+
   <div id="jsonModal" class="fixed inset-0 bg-black/70 z-40 hidden items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-4xl p-6">
       <div class="flex items-center mb-3"><h2 class="text-xl font-bold">Episode JSON</h2>
@@ -198,6 +214,6 @@
   </div>
 
   <div id="toast" class="fixed bottom-4 right-4 z-50 hidden px-4 py-3 rounded-lg shadow-lg text-sm"></div>
-  <script src="app.js?v=4"></script>
+  <script src="app.js?v=5"></script>
 </body>
 </html>

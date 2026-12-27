@@ -25,5 +25,5 @@
 .msg-error { color: #fca5a5; } .msg-warn { color: #fcd34d; } .msg-ok { color: #86efac; } .msg-info { color: #93c5fd; }
 .progress { height: 6px; background: #1e293b; border-radius: 3px; overflow: hidden; }
 .progress > div { height: 100%; background: #db2777; transition: width .2s; }
-#settingsModal.open, #jsonModal.open { display: flex; }
+#settingsModal.open, #jsonModal.open, #nameModal.open { display: flex; }
 table td { padding: .35rem .5rem; border-top: 1px solid #1e293b; }
