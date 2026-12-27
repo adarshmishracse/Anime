@@ -614,6 +614,28 @@ function badge(run) {
   const cls = { success: 'bg-emerald-700', failure: 'bg-red-700', cancelled: 'bg-slate-600', in_progress: 'bg-amber-600', queued: 'bg-slate-700' }[st] || 'bg-slate-700';
   return { st, cls };
 }
+async function failureReason(runId) {
+  try {
+    const jobs = await gh(`/actions/runs/${runId}/jobs`);
+    const out = [];
+    for (const j of jobs.jobs || []) {
+      const ann = await gh(`/check-runs/${j.id}/annotations`);
+      ann.filter((a) => a.annotation_level === 'failure' && !/^Process completed with exit code/.test(a.message))
+        .forEach((a) => out.push(a.message));
+      if (!out.length) {
+        const bad = (j.steps || []).find((sp) => sp.conclusion === 'failure');
+        if (bad) out.push(`Step failed: ${bad.name}`);
+      }
+    }
+    return out.join('\n') || 'Unknown - open the run on GitHub to see the log';
+  } catch (e) { return e.message; }
+}
+async function showFailure(runId) {
+  const why = await failureReason(runId);
+  logRender(`Reason: ${why}`, 'error');
+  $('runTracker').classList.remove('hidden');
+  toast(why.slice(0, 300), 'error');
+}
 const workflowRuns = (q) => gh(`/actions/workflows/${encodeURIComponent(setting('ghWorkflow'))}/runs?${q}`);
 
 function trackRun(sinceMs, knownId = null) {
@@ -644,6 +666,7 @@ function trackRun(sinceMs, knownId = null) {
       if (run.status === 'completed') {
         clearInterval(state.pollTimer);
         logRender(`Run finished: ${run.conclusion}`, run.conclusion === 'success' ? 'ok' : 'error');
+        if (run.conclusion === 'failure') showFailure(runId);
         if (run.conclusion === 'success') toast('Episode + Shorts are ready in Google Drive (Completed_Episodes / Completed_Shorts)', 'ok');
         refreshRuns();
       }
@@ -659,9 +682,10 @@ async function refreshRuns() {
     const r = await workflowRuns('per_page=8');
     $('recentRuns').innerHTML = (r.workflow_runs || []).map((run) => {
       const { st, cls } = badge(run);
-      return `<li class="flex items-center gap-2"><span class="pill ${cls}">${esc(st)}</span><a class="text-pink-400 underline truncate" target="_blank" rel="noopener" href="${esc(run.html_url)}">#${run.run_number} ${esc(run.display_title || '')}</a><span class="text-slate-500 text-xs ml-auto whitespace-nowrap">${new Date(run.created_at).toLocaleString()}</span>${run.status !== 'completed' ? `<button data-track="${run.id}" class="text-xs text-amber-400">track</button>` : ''}</li>`;
+      return `<li class="flex items-center gap-2"><span class="pill ${cls}">${esc(st)}</span><a class="text-pink-400 underline truncate" target="_blank" rel="noopener" href="${esc(run.html_url)}">#${run.run_number} ${esc(run.display_title || '')}</a><span class="text-slate-500 text-xs ml-auto whitespace-nowrap">${new Date(run.created_at).toLocaleString()}</span>${run.status !== 'completed' ? `<button data-track="${run.id}" class="text-xs text-amber-400">track</button>` : ''}${run.conclusion === 'failure' ? `<button data-why="${run.id}" class="text-xs text-red-400 underline">why?</button>` : ''}</li>`;
     }).join('') || '<li class="text-slate-500">No runs yet</li>';
     document.querySelectorAll('[data-track]').forEach((b) => b.onclick = () => trackRun(0, Number(b.dataset.track)));
+    document.querySelectorAll('[data-why]').forEach((b) => b.onclick = () => showFailure(Number(b.dataset.why)));
   } catch (e) { $('recentRuns').innerHTML = `<li class="msg-error">${esc(e.message)}</li>`; }
 }
 $('btnRefreshRuns').onclick = refreshRuns;

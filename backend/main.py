@@ -152,6 +152,19 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 EPISODE_EXT = (".json", ".txt")
 
 
+def github_error(title: str, message: str) -> None:
+    """Publish the failure reason as a GitHub annotation so the dashboard can show it (logs need a login)."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return
+    def enc(s: str) -> str:
+        return s.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print(f"::error title={enc(title).replace(',', ' ').replace(':', ' ')}::{enc(message[:900])}", flush=True)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as fh:
+            fh.write(f"### ❌ {title}\n\n```\n{message[:3000]}\n```\n")
+
+
 def repo_episode_items(list_file: str) -> List[Dict[str, Any]]:
     """Episode files committed to the repo (episodes/*.json|txt) listed by the workflow."""
     items = []
@@ -219,6 +232,7 @@ def run_drive(args) -> int:
         except Exception as exc:  # noqa: BLE001
             failures += 1
             log.error("FAILED %s: %s\n%s", item["name"], exc, traceback.format_exc())
+            github_error(f"Render failed: {item['name']}", f"{type(exc).__name__}: {exc}")
             if "id" in item:
                 try:
                     drive.rename(item["id"], f"FAILED_{item['name']}")
@@ -261,4 +275,8 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as exc:  # noqa: BLE001
+        github_error("Render job crashed", f"{type(exc).__name__}: {exc}")
+        raise
