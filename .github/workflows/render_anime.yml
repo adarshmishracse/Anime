@@ -60,9 +60,9 @@ jobs:
             printf '%s\n' "$EPISODE_PATH" > "$RUNNER_TEMP/episodes.list"
           elif [ "$GITHUB_EVENT_NAME" = "push" ]; then
             if [ -n "$EVENT_BEFORE" ] && [ "$EVENT_BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$EVENT_BEFORE^{commit}" 2>/dev/null; then
-              git diff --name-only --diff-filter=AM "$EVENT_BEFORE" "$GITHUB_SHA" -- episodes/ > "$RUNNER_TEMP/episodes.list"
+              git diff --no-renames --name-only --diff-filter=AM "$EVENT_BEFORE" "$GITHUB_SHA" -- episodes/ > "$RUNNER_TEMP/episodes.list"
             else
-              git show --name-only --diff-filter=AM --pretty="" "$GITHUB_SHA" -- episodes/ > "$RUNNER_TEMP/episodes.list"
+              git show --no-renames --name-only --diff-filter=AM --pretty="" "$GITHUB_SHA" -- episodes/ > "$RUNNER_TEMP/episodes.list"
             fi
           fi
           echo "Episodes to render:"; cat "$RUNNER_TEMP/episodes.list"
