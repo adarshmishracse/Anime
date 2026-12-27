@@ -1,0 +1,363 @@
+{
+ "title": "बेरोजगार दोस्तों की इमरजेंसी मीटिंग",
+ "series": "Comedy video",
+ "episode_number": 1,
+ "op_song": null,
+ "ed_song": null,
+ "bgm": [],
+ "bgm_volume_db": -22,
+ "settings": {
+  "letterbox": true,
+  "subtitles": true,
+  "shorts_count": "0",
+  "default_particles": "none"
+ },
+ "characters": {
+  "TSH": {
+   "voice": "Clear, energetic teaching voice"
+  }
+ },
+ "scenes": [
+  {
+   "id": "01",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "friendly and confident",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Clear, energetic teaching voice",
+     "moves": [
+      "tsh_stands_beside_the_whiteboard_and_faces_the_audience"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Classroom with a large whiteboard"
+  },
+  {
+   "id": "1",
+   "lines": [
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "",
+     "actions": [],
+     "moves": [
+      "tsh_writes_“unit_4_–_transport_layer”_on_the_whiteboard."
+     ]
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "",
+     "actions": [],
+     "moves": [
+      "tsh_points_to_the_diagram:_application_→_transport_→_network_→_data_link_→_physical."
+     ]
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "",
+     "actions": [],
+     "moves": [
+      "whiteboard_displays_“host_to_host_=_network_layer”_and_“process_to_process_=_transport_layer”."
+     ]
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "",
+     "actions": [],
+     "moves": [
+      "tsh_writes_on_the_board."
+     ]
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "",
+     "actions": [],
+     "moves": [
+      "tsh_draws_four_adjacent_boxes."
+     ]
+    }
+   ],
+   "actions": []
+  },
+  {
+   "id": "02",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "explaining",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Simple explanatory tone",
+     "moves": [
+      "points_towards_the_layer_diagram"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Same classroom; whiteboard displays the OSI layers"
+  },
+  {
+   "id": "03",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "animated explanation",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Conversational",
+     "moves": [
+      "points_first_to_the_sender_and_then_to_the_receiver"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows two computers and multiple applications"
+  },
+  {
+   "id": "04",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "focused",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Teaching tone",
+     "moves": [
+      "writes_port_number_examples"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows a computer with several application icons"
+  },
+  {
+   "id": "05",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "serious and explanatory",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Clear teaching voice",
+     "moves": [
+      "points_to_each_service_as_it_appears"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a network with multiple connected devices"
+  },
+  {
+   "id": "06",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "explaining with hand gestures",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Clear and deliberate",
+     "moves": [
+      "shows_packets_arriving_in_different_order"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows packets travelling through a network"
+  },
+  {
+   "id": "07",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "energetic",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Friendly",
+     "moves": [
+      "writes_udp_in_large_letters"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows UDP communication between two computers"
+  },
+  {
+   "id": "08",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "confident",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Explanatory",
+     "moves": [
+      "points_towards_each_feature"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays UDP features one by one"
+  },
+  {
+   "id": "09",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "technical explanation",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Slow and clear",
+     "moves": [
+      "points_to_each_field"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a four-field UDP header diagram"
+  },
+  {
+   "id": "10",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "detailed explanation",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Step-by-step",
+     "moves": [
+      "draws_arrows_into_checksum_calculation"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows pseudoheader + UDP header + data"
+  },
+  {
+   "id": "11",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "engaging",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Conversational",
+     "moves": [
+      "points_to_application_examples"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows DNS, video call, gaming and network management icons"
+  },
+  {
+   "id": "12",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "confident",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Explanatory",
+     "moves": [
+      "writes_tcp_on_board"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays two computers connected by TCP"
+  },
+  {
+   "id": "13",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "detailed",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Clear",
+     "moves": [
+      "demonstrates_data_flow_using_arrows"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows TCP sender buffer and receiver buffer"
+  },
+  {
+   "id": "14",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "technical",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Slow explanatory tone",
+     "moves": [
+      "points_to_header_rows"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a large TCP header diagram"
+  },
+  {
+   "id": "15",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "focused",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Detailed",
+     "moves": [
+      "highlights_the_first_four_fields"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard zooms into TCP header fields"
+  },
+  {
+   "id": "16",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "precise",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Teaching tone",
+     "moves": [
+      "highlights_individual_fields"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows TCP control flags and window fields"
+  },
+  {
+   "id": "17",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "confident",
+     "dialogue": "",
+     "actions": [],
+     "voice": "Comparison tone",
+     "moves": [
+      "points_alternately_to_both_columns"
+     ]
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a two-column TCP vs UDP table"
+  }
+ ],
+ "created_at": "2026-12-27T19:06:56.075Z"
+}
