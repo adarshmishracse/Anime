@@ -12,6 +12,7 @@ import logging
 import math
 import os
 import random
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -121,21 +122,47 @@ class VoiceSynth:
         if wav_path.exists() and meta_path.exists():
             return json.loads(meta_path.read_text())
         last_err: Optional[Exception] = None
-        for attempt in range(5):
-            try:
-                mp3, words = asyncio.run(self._synth_async(text, voice, rate, pitch, volume))
-                samples = self._decode_mp3(mp3)
+        samples = None
+        words: List[Dict[str, Any]] = []
+        # candidates: the requested voice, a Hindi voice for Devanagari text, then the text without emoji/symbols
+        clean = re.sub(r"[^\w\s\u0900-\u097F.,!?;:'\"()\-\u0964\u0965]", " ", text)
+        clean = re.sub(r"\s+", " ", clean).strip()
+        cands = [(voice, text)]
+        if re.search(r"[\u0900-\u097F]", text) and not voice.lower().startswith("hi-"):
+            cands.append(("hi-IN-MadhurNeural", text))
+        hv = cands[-1][0]
+        if clean and clean != text:
+            cands.append((hv, clean))
+        no_audio_only = True
+        for cand_voice, cand_text in cands:
+            for attempt in range(5):
+                try:
+                    mp3, words = asyncio.run(self._synth_async(cand_text, cand_voice, rate, pitch, volume))
+                    samples = self._decode_mp3(mp3)
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    last_err = exc
+                    no_audio = "no audio" in str(exc).lower() or "without sending any audio" in str(exc).lower()
+                    no_audio_only = no_audio_only and no_audio
+                    if no_audio and attempt >= 1:
+                        break  # this voice cannot say this text; try the next candidate
+                    wait = 2 ** attempt
+                    log.warning("TTS attempt %d failed for voice %s: %s (retry in %ss)", attempt + 1, cand_voice, exc, wait)
+                    time.sleep(wait)
+            if samples is not None:
+                if (cand_voice, cand_text) != (voice, text):
+                    log.warning("TTS used %s for line: %s", cand_voice, text[:60])
                 break
-            except Exception as exc:  # noqa: BLE001
-                last_err = exc
-                wait = 2 ** attempt
-                log.warning("TTS attempt %d failed for voice %s: %s (retry in %ss)", attempt + 1, voice, exc, wait)
-                time.sleep(wait)
-        else:
-            if not self.allow_fallback:
-                raise RuntimeError(f"edge-tts failed after retries: {last_err}")
-            log.error("Using synthetic babble fallback for line: %s", text[:60])
-            samples, words = self._babble(text, rate), []
+        if samples is None:
+            if self.allow_fallback:
+                log.error("Using synthetic babble fallback for line: %s", text[:60])
+                samples, words = self._babble(text, rate), []
+            elif no_audio_only:
+                # one unspeakable line should not kill a whole episode: keep its subtitle with a silent gap
+                log.error("No voice could speak this line, leaving it silent: %s", text[:80])
+                samples, words = np.zeros(int(estimate_line_seconds(text, rate) * AUDIO_SR), np.float32), []
+            else:
+                raise RuntimeError(f"edge-tts failed after retries (network?): {last_err}")
         samples = self._trim_silence(samples)
         if not words:
             words = self._estimate_words(text, len(samples) / AUDIO_SR)

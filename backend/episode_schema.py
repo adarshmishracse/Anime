@@ -20,6 +20,19 @@ DEFAULT_VOICES = [
     "en-US-AnaNeural", "en-US-JennyNeural", "en-GB-RyanNeural", "en-GB-SoniaNeural",
 ]
 NARRATOR_VOICE = "en-US-BrianNeural"
+# Hindi: only two edge-tts voices exist, so characters without a voice get distinct pitch variations
+HINDI_NARRATOR_VOICE = "hi-IN-MadhurNeural"
+HINDI_VOICES = [("hi-IN-MadhurNeural", "+0Hz"), ("hi-IN-SwaraNeural", "+0Hz"), ("hi-IN-MadhurNeural", "-12Hz"),
+                ("hi-IN-MadhurNeural", "+14Hz"), ("hi-IN-SwaraNeural", "+12Hz"), ("hi-IN-MadhurNeural", "-22Hz")]
+DEVANAGARI = re.compile(r"[\u0900-\u097F]")
+
+
+def is_hindi_text(text: str) -> bool:
+    return bool(DEVANAGARI.search(text or ""))
+
+
+def speaks_hindi(voice: str) -> bool:
+    return str(voice or "").lower().startswith("hi-")
 
 FIELD_ALIASES = {
     "bg": "bg", "background": "bg", "char": "char", "character": "char", "speaker": "char",
@@ -274,8 +287,24 @@ def normalize_episode(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
         })
     if not ep["scenes"]:
         raise ValueError("No usable scenes after validation.")
+    # who speaks Hindi (Devanagari) text? an English voice returns no audio for it
+    hindi_speakers = {("__narrator__" if is_narrator(l["char"]) else l["char"])
+                      for sc in ep["scenes"] for l in sc["lines"] if is_hindi_text(l["dialogue"])}
+    for sc in ep["scenes"]:
+        for l in sc["lines"]:
+            if l.get("voice") and is_hindi_text(l["dialogue"]) and not speaks_hindi(l["voice"]):
+                warnings.append(f"'{l['char']}': {l['voice']} cannot speak Hindi; using the character's Hindi voice")
+                del l["voice"]
+    hindi_cycle = 0
     for name, cfg in chars_in.items():
         cfg = dict(cfg or {})
+        if name in hindi_speakers and not speaks_hindi(cfg.get("voice", "")):
+            if cfg.get("voice"):
+                warnings.append(f"Character '{name}' speaks Hindi but {cfg['voice']} is not a Hindi voice; switched")
+            cfg["voice"], auto_pitch = HINDI_VOICES[hindi_cycle % len(HINDI_VOICES)]
+            if not cfg.get("pitch") or str(cfg.get("pitch")).strip() in ("+0Hz", "0Hz", "0"):
+                cfg["pitch"] = auto_pitch
+            hindi_cycle += 1
         if not cfg.get("voice"):
             cfg["voice"] = DEFAULT_VOICES[voice_cycle % len(DEFAULT_VOICES)]
             voice_cycle += 1
@@ -291,8 +320,25 @@ def normalize_episode(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
             "aura_color": cfg.get("aura_color") or "#ffb347",
             "face": cfg.get("face"),
         }
+    # two characters with the same voice and pitch sound identical: nudge the later ones apart
+    def _hz(v: str) -> int:
+        m = re.match(r"\s*([+-]?\d+)", str(v or "0"))
+        return int(m.group(1)) if m else 0
+    used = set()
+    for name, c in ep["characters"].items():
+        base = _hz(c["pitch"])
+        for off in (0, -12, 14, -22, 24, -30, 32):
+            if all(abs(base + off - u) >= 8 for vv, u in used if vv == c["voice"]):
+                if off:
+                    warnings.append(f"Character '{name}' had the same voice as another; pitch set to {base + off:+d}Hz")
+                c["pitch"] = f"{base + off:+d}Hz"
+                used.add((c["voice"], base + off))
+                break
     narrator = raw.get("narrator") or {}
-    ep["narrator"] = {"voice": narrator.get("voice", NARRATOR_VOICE), "pitch": narrator.get("pitch", "+0Hz"),
+    nar_voice = narrator.get("voice") or NARRATOR_VOICE
+    if "__narrator__" in hindi_speakers and not speaks_hindi(nar_voice):
+        nar_voice = HINDI_NARRATOR_VOICE
+    ep["narrator"] = {"voice": nar_voice, "pitch": narrator.get("pitch", "+0Hz"),
                       "rate": narrator.get("rate", "+0%"), "volume": "+0%"}
     est = estimate_duration(ep)
     if est > MAX_EPISODE_SECONDS:
