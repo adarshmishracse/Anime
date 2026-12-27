@@ -187,8 +187,12 @@ function putRepoFile(path, b64, message, sha, onProgress) {
     x.setRequestHeader('Accept', 'application/vnd.github+json');
     x.setRequestHeader('Content-Type', 'application/json');
     x.upload.onprogress = (e) => e.lengthComputable && onProgress && onProgress(e.loaded / e.total);
-    x.onload = () => (x.status >= 200 && x.status < 300 ? resolve(JSON.parse(x.responseText || '{}'))
-      : reject(new Error(`Upload failed (${x.status}): ${x.responseText.slice(0, 200)}`)));
+    x.onload = () => {
+      if (x.status >= 200 && x.status < 300) return resolve(JSON.parse(x.responseText || '{}'));
+      if (x.status === 403 || x.status === 404) return reject(new Error('Your GitHub token cannot save files. On GitHub edit the token: Repository access = Anime, Permissions -> Contents = Read and write. Then Update.'));
+      if (x.status === 401) return reject(new Error('GitHub token is invalid or expired - create a new one and paste it in Settings'));
+      reject(new Error(`Upload failed (${x.status}): ${x.responseText.slice(0, 200)}`));
+    };
     x.onerror = () => reject(new Error('Network error during upload'));
     const body = { message, content: b64, branch: setting('ghBranch') };
     if (sha) body.sha = sha;
