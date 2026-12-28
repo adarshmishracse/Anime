@@ -1,0 +1,1452 @@
+{
+ "title": "Unit 4 Computer Network",
+ "series": "Comedy video",
+ "episode_number": 1,
+ "op_song": null,
+ "ed_song": null,
+ "bgm": [],
+ "bgm_volume_db": -22,
+ "settings": {
+  "letterbox": true,
+  "subtitles": true,
+  "shorts_count": "0",
+  "default_particles": "none"
+ },
+ "characters": {
+  "Screen rule": {},
+  "TSH": {
+   "voice": "en-US-AnaNeural",
+   "pitch": "+0Hz",
+   "rate": "+0%",
+   "position": "auto",
+   "flip": false,
+   "aura_color": "#ffb347"
+  },
+  "Ab question hai": {},
+  "Ek important baat": {},
+  "Ek important point": {},
+  "Conclusion": {},
+  "Example": {}
+ },
+ "scenes": [
+  {
+   "id": "1",
+   "lines": [
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "Computer Networks – Unit 4: Transport Layer:",
+     "actions": []
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "Complete scene-by-scene teaching script | Single presenter: TSH:",
+     "actions": []
+    },
+    {
+     "char": "Narrator",
+     "expr": null,
+     "dialogue": "Fixed format for every scene: `[Scene | BG | Char | Expr | Move | Voice | Dialogue]`",
+     "actions": []
+    },
+    {
+     "char": "Screen rule",
+     "expr": null,
+     "dialogue": "Whenever TSH speaks, his exact spoken words appear as on-screen text on the **left ¾ of the screen**. The right side is reserved for TSH, diagrams, animations and demonstrations. The whiteboard remains the teaching background throughout.",
+     "actions": []
+    },
+    {
+     "char": "Screen rule",
+     "expr": null,
+     "dialogue": "Scene-by-scene script",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": "friendly and confident",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "tsh_stands_beside_the_whiteboard_and_faces_the_audience"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Namaste students! Aaj hum Computer Networks ka Unit 4 padhenge, jiska naam hai Transport Layer. Is unit mein hum samjhenge ki ek computer se doosre computer tak data pahunchne ke baad, woh data correct application tak kaise pahunchta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Hum UDP aur TCP, unke headers, connection establishment, flow control, congestion control, Quality of Service, Traffic Shaping, FTP, TFTP aur SNMP jaise important topics detail mein padhenge.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Is lecture ka purpose sirf concepts samajhna nahi, balki examination mein long-answer questions ko confidently solve karna bhi hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Classroom with a large whiteboard"
+  },
+  {
+   "id": "2",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "explaining",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_towards_the_layer_diagram"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Sabse pehle samajhte hain Transport Layer kya hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Transport Layer, OSI model ki fourth layer hoti hai. Iska main kaam source computer ke ek particular application process se destination computer ke correct application process tak data pahunchana hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab ek example lete hain. Maan lijiye aap apne computer par browser open karte hain aur kisi website ko access karte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Network Layer data ko destination computer tak pahunchane mein help karti hai. Lekin destination computer par browser, email aur doosre applications bhi chal rahe ho sakte hain.",
+     "actions": []
+    },
+    {
+     "char": "Ab question hai",
+     "expr": null,
+     "dialogue": "data kis application ko dena hai?",
+     "actions": []
+    },
+    {
+     "char": "Ab question hai",
+     "expr": null,
+     "dialogue": "Yahi kaam Transport Layer karti hai. Yeh port numbers ki help se correct application process identify karti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Isliye yaad rakhiye: Network Layer host-to-host delivery provide karti hai, jabki Transport Layer process-to-process delivery provide karti hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Same classroom; whiteboard displays the OSI layers"
+  },
+  {
+   "id": "3",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "animated explanation",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_first_to_the_sender_and_then_to_the_receiver"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Process ka matlab hai computer par chalne wala koi application ya program.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Examples hain web browser, email application, file-transfer program aur video-call application.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Maan lijiye source computer par browser chal raha hai aur destination computer par web server chal raha hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Source ka browser request bhejta hai. Destination ka Transport Layer us request ko correct server application tak deliver karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Isi ko process-to-process delivery kehte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Transport Layer application data ko receive karti hai, uske saath apna header add karti hai aur segment ya user datagram banati hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Receiver side par Transport Layer header ko check karti hai aur data ko correct application process tak pahunchati hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Exam ke liye important line: Transport Layer end-to-end process-level communication provide karti hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows two computers and multiple applications"
+  },
+  {
+   "id": "4",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "focused",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "writes_port_number_examples"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab samajhte hain Port Addressing.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Port number ek 16-bit number hota hai, jiska use TCP aur UDP application processes ko identify karne ke liye karte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Port number ki range 0 se 65,535 tak hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Source Port sending application ko identify karta hai, aur Destination Port receiving application ko identify karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "IP address batata hai ki data kis computer tak jaana hai, jabki port number batata hai ki us computer par kis application ko data dena hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Kuch important examples dekhiye:",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "HTTP – TCP port 80",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "HTTPS – TCP port 443",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "DNS – commonly port 53",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "FTP Control – TCP port 21",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ek socket endpoint ko commonly IP address aur port number ke combination se represent kiya jaata hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP connection ko identify karne ke liye source IP, source port, destination IP aur destination port ka use hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yaad rakhiye: IP Address means Which Host, aur Port Number means Which Process.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows a computer with several application icons"
+  },
+  {
+   "id": "5",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "serious and explanatory",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_to_each_service_as_it_appears"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Transport Layer ko design karte waqt kuch important issues ko solve karna padta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "First, Segmentation and Reassembly.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Large application messages ko chhote transport units mein divide kiya jaata hai. Destination par unhe correct order mein combine kiya jaata hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Second, Addressing.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Port numbers ki help se source aur destination application processes identify hote hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Third, Connection Management.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Connection-oriented protocols communication se pehle connection establish karte hain aur communication complete hone ke baad release karte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Fourth, Error Control.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Checksum, acknowledgement, sequence number, timer aur retransmission ki help se errors aur data loss handle kiye jaate hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Fifth, Flow Control.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yeh ensure karta hai ki sender receiver ki capacity se zyada data na bheje.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Sixth, Congestion Control.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yeh network ko overload hone se bachane ke liye sending rate control karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Iske alawa Transport Layer multiplexing aur end-to-end delivery bhi support karti hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a network with multiple connected devices"
+  },
+  {
+   "id": "6",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "explaining with hand gestures",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "shows_packets_arriving_in_different_order"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab samajhte hain Reliability, Sequencing aur Reassembly.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Reliable delivery ka matlab hai data destination par correctly aur proper order mein pahunchna chahiye. Data lost, unnecessarily duplicated ya incorrect order mein deliver nahi hona chahiye.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Reliability ke liye kuch mechanisms use kiye jaate hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "First, Error Detection. Checksum receiver ko batata hai ki segment mein corruption hua hai ya nahi.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Second, Sequence Control. Sequence numbers data ki position identify karte hain aur missing data ko detect karne mein help karte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Third, Acknowledgement. Receiver sender ko batata hai ki data successfully receive hua hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Fourth, Retransmission. Agar data lost ho jaata hai ya acknowledgement time par nahi milta, toh TCP data dobara send kar sakta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Fifth, Duplicate Control. Sequence numbers ki help se receiver repeated data ko identify kar sakta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Finally, Reassembly. Receiver received data ko correct sequence mein arrange karke application ko continuous stream provide karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP ye reliability mechanisms provide karta hai. UDP built-in reliable delivery guarantee nahi karta.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows packets travelling through a network"
+  },
+  {
+   "id": "7",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "energetic",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "writes_udp_in_large_letters"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab hum Transport Layer ke first important protocol UDP ko samjhenge.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP ka full form hai User Datagram Protocol.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP ek connectionless Transport Layer protocol hai. Iska matlab hai ki data send karne se pehle connection establish karna necessary nahi hota.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP independent datagrams send karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP delivery, ordering, duplicate protection aur retransmission ki guarantee nahi deta.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Lekin iski simplicity ki wajah se iska overhead bahut kam hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP source port aur destination port provide karta hai. Ismein error detection ke liye checksum bhi hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP ka use tab kiya jaata hai jab low delay aur fast communication important ho.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Examples hain DNS queries, SNMP messages, Voice over IP, live audio-video, online gaming aur RIP jaise kuch routing protocols.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows UDP communication between two computers"
+  },
+  {
+   "id": "8",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "confident",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_towards_each_feature"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP ki important features samajh lijiye.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "1. Connectionless: Data bhejne se pehle connection establishment required nahi hota.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "2. Unreliable Delivery: Delivery ki guarantee nahi hoti.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "3. No Sequencing: UDP khud received datagrams ko correct order mein arrange nahi karta.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "4. No Retransmission: Lost datagram ko UDP automatically dobara send nahi karta.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "5. Low Overhead: Iska header sirf 8 bytes ka hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "6. Checksum: Data corruption detect karne ke liye checksum provide karta hai.",
+     "actions": []
+    },
+    {
+     "char": "Ek important baat",
+     "expr": null,
+     "dialogue": "Agar kisi application ko UDP ke saath reliability chahiye, toh application apne additional mechanisms implement kar sakti hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays UDP features one by one"
+  },
+  {
+   "id": "9",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "technical explanation",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_to_each_field"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab exam ka bahut important topic hai UDP Header Format.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP header ka total size fixed 8 bytes hota hai. Ismein four fields hoti hain aur har field 16 bits ki hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "First, Source Port – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yeh sending application ka port number identify karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Second, Destination Port – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yeh receiving application ka port number identify karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Third, Length – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yeh complete UDP datagram ki length batata hai, jismein UDP header aur data dono included hote hain. Minimum length 8 bytes hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Fourth, Checksum – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yeh UDP header aur data mein errors detect karne ke liye use hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Exam mein diagram banate waqt chaar fields clearly show kariye: Source Port, Destination Port, Length aur Checksum. Inke baad Data field draw kariye.",
+     "actions": []
+    },
+    {
+     "char": "Ek important point",
+     "expr": null,
+     "dialogue": "UDP checksum IPv6 mein mandatory hai. IPv4 mein limited cases mein ise omit kiya ja sakta hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a four-field UDP header diagram"
+  },
+  {
+   "id": "10",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "detailed explanation",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "draws_arrows_into_checksum_calculation"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP checksum ek error-detection mechanism hai. Iski help se receiver check karta hai ki transmission ke dauran UDP header ya application data corrupt toh nahi hua.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Sender checksum calculate karne ke liye data ko 16-bit words mein treat karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Phir in words ko One's Complement Arithmetic ki help se add kiya jaata hai aur final result ka complement liya jaata hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Checksum calculation mein three parts use hote hain:",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "First, IP Pseudoheader.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Second, UDP Header.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Third, Application Data.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Pseudoheader mein source IP address, destination IP address, protocol number aur UDP length jaisi information hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Pseudoheader actual UDP header ka part nahi hota. Iska use sirf checksum calculation mein hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Receiver bhi same calculation perform karta hai. Agar result error indicate karta hai, toh datagram discard kar diya jaata hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP khud retransmission request nahi karta.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Agar data length odd ho, toh calculation ke liye temporarily ek zero byte add kiya jaata hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows pseudoheader + UDP header + data"
+  },
+  {
+   "id": "11",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "engaging",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_to_application_examples"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "UDP ka use un applications mein hota hai jahan speed aur timely delivery important hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "DNS short request-response communication ke liye UDP use kar sakta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "SNMP network-management messages ke liye UDP use karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Voice aur video applications mein late packets kabhi-kabhi useful nahi hote. Isliye real-time communication mein UDP commonly use hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Online games mein frequent time-sensitive updates ke liye bhi UDP useful hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab advantages dekhiye:",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Small 8-byte header.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Low processing overhead.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "No connection establishment.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Low delay.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Broadcast aur multicast communication ko support karne wale IP environments mein useful.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Limitations:",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Guaranteed delivery nahi.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Built-in retransmission nahi.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ordering guarantee nahi.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Built-in receiver flow control nahi.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Built-in congestion control nahi.",
+     "actions": []
+    },
+    {
+     "char": "Conclusion",
+     "expr": null,
+     "dialogue": "Low delay aur simplicity important ho toh UDP useful hai. Complete aur ordered delivery important ho toh TCP generally better choice hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows DNS, video call, gaming and network management icons"
+  },
+  {
+   "id": "12",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "confident",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "writes_tcp_on_board"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab hum Transport Layer ke second important protocol TCP ko samjhenge.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP ka full form hai Transmission Control Protocol.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP ek connection-oriented aur reliable Transport Layer protocol hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Data exchange start karne se pehle TCP logical connection establish karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP application data ko continuous byte stream ki tarah treat karta hai. Is stream ko segments mein divide karke transmit kiya jaata hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Receiver par data ko correct sequence mein reconstruct kiya jaata hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP sequence numbers, acknowledgements, checksum, timers aur retransmission ki help se reliable delivery provide karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP full-duplex communication support karta hai. Iska matlab dono endpoints ek hi connection par simultaneously data send aur receive kar sakte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP flow control aur congestion control bhi provide karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Examples hain web browsing, email, remote login aur file transfer.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays two computers connected by TCP"
+  },
+  {
+   "id": "13",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "detailed",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "demonstrates_data_flow_using_arrows"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP applications ko reliable byte-stream service provide karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Maan lijiye application sender side par 100 bytes data write karti hai. TCP is data ko receive karta hai aur transmission ke liye segments create karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP application ke individual write operations ko separate message boundaries ke roop mein preserve nahi karta. Yeh continuous byte stream provide karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Receiver acknowledgements send karta hai. TCP ka acknowledgement number generally next expected byte ko indicate karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Agar segment lost ya damaged ho jaata hai, toh TCP affected data retransmit kar sakta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP retransmission timer aur duplicate acknowledgements ka use karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP do important windows use karta hai:",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Receiver Window, yani rwnd.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Congestion Window, yani cwnd.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Effective sending limit commonly in dono mein se smaller value hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Isliye TCP reliable communication ke liye multiple mechanisms combine karta hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows TCP sender buffer and receiver buffer"
+  },
+  {
+   "id": "14",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "technical",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_to_header_rows"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab TCP Segment Header Format samajhte hain. Yeh examination ke liye bahut important topic hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP segment mein header aur application data hote hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP header ka minimum size 20 bytes aur maximum size 60 bytes hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Header mein addressing, sequencing, acknowledgement, control, flow-control aur error-detection information hoti hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Iske important fields hain:",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Source Port – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Destination Port – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Sequence Number – 32 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Acknowledgement Number – 32 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Data Offset.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Reserved Bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Control Flags.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Window Size – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Checksum – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Urgent Pointer – 16 bits.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Options and Padding.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP header UDP se bada hota hai kyunki TCP additional reliability aur connection-management facilities provide karta hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a large TCP header diagram"
+  },
+  {
+   "id": "15",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "focused",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "highlights_the_first_four_fields"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP header ki first two fields hain Source Port aur Destination Port.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Dono 16-bit fields hoti hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Source Port sending application identify karta hai, jabki Destination Port receiving application identify karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Next field hai Sequence Number, jo 32 bits ka hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP segment mein carried first data byte ka sequence number is field mein diya jaata hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP bytes ko number karta hai, segments ko nahi.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Next field hai Acknowledgement Number, jo 32 bits ka hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Yeh receiver ke next expected byte ko identify karta hai.",
+     "actions": []
+    },
+    {
+     "char": "Example",
+     "expr": null,
+     "dialogue": "Agar receiver ne bytes 0 se 999 tak successfully receive kar liye, toh woh acknowledgement number 1000 bhej sakta hai.",
+     "actions": []
+    },
+    {
+     "char": "Example",
+     "expr": null,
+     "dialogue": "Iska matlab hai receiver ab byte number 1000 expect kar raha hai.",
+     "actions": []
+    },
+    {
+     "char": "Example",
+     "expr": null,
+     "dialogue": "Is mechanism ko cumulative acknowledgement kehte hain.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard zooms into TCP header fields"
+  },
+  {
+   "id": "16",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "precise",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "highlights_individual_fields"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab TCP header ki remaining fields samajhte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Data Offset ek 4-bit field hai. Yeh TCP header length ko 32-bit words mein represent karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Reserved bits future use ke liye rakhe jaate hain aur normally zero set hote hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Control Flags segment ka purpose batate hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Important flags:",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "SYN – Connection establish aur sequence numbers synchronize karne ke liye.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "ACK – Acknowledgement field valid hone ko indicate karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "FIN – Connection close karne ke liye.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "RST – Connection reset karne ke liye.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "PSH – Data ko application tak promptly deliver karne ka request.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "URG – Urgent data indicate karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "ECE aur CWR – Explicit Congestion Notification ke saath use hote hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Window Size receiver ki available buffer space advertise karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Checksum TCP header aur data mein errors detect karne ke liye use hota hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Urgent Pointer, URG flag ke saath urgent data ke end ko indicate karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Options mein MSS, Window Scaling, Selective Acknowledgement aur Timestamps jaise parameters ho sakte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Padding header length ko 4-byte multiple banane ke liye add hoti hai.",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard shows TCP control flags and window fields"
+  },
+  {
+   "id": "17",
+   "lines": [
+    {
+     "char": "TSH",
+     "expr": "confident",
+     "dialogue": "[Dialogue Overlay: Left ¾ of screen]:",
+     "actions": [],
+     "moves": [
+      "points_alternately_to_both_columns"
+     ]
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "Ab TCP aur UDP ka comparison karte hain.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP connection-oriented protocol hai, jabki UDP connectionless protocol hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP reliable delivery provide karta hai, jabki UDP delivery ki guarantee nahi deta.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP sequence numbers, acknowledgements aur retransmission use karta hai. UDP mein built-in retransmission nahi hoti.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP byte-stream service provide karta hai. UDP datagram-based service provide karta hai.",
+     "actions": []
+    },
+    {
+     "char": "TSH",
+     "expr": null,
+     "dialogue": "TCP header 20 se 60 bytes ka hota hai, jabki UDP header fi",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Whiteboard displays a two-column TCP vs UDP table"
+  }
+ ],
+ "created_at": "2026-12-28T15:46:16.298Z"
+}
