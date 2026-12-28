@@ -428,56 +428,143 @@ const unquote = (v) => { v = v.trim(); if (v.length >= 2 && '"“\''.includes(v[
 const tags = (v) => String(v || '').split(/[,+/;]/).map((t) => t.trim().toLowerCase().replace(/[ -]/g, '_')).filter(Boolean);
 const truthy = (v) => ['1', 'true', 'yes', 'y', 'on'].includes(String(v).trim().toLowerCase());
 
+// Accepts every common script layout (ChatGPT output varies):
+//  1. [Scene 1 | BG: Room | Char: Hero | Dialogue: "Hi"]
+//  2. [Scene 1 | BG: Room | Char: Hero | Expr: happy]   followed by the spoken text on the next line(s)
+//  3. Hero: Hi there!   /   Hero (smiling): Hi there!
+//  4. blocks:  Scene 1 / BG: Room / Character: Hero / Expression: happy / Dialogue: Hi   (dialogue may be on the next line)
+// Visual notes (Action/Move descriptions, "On screen:" ...) are kept as notes and never read aloud.
 function parseScriptText(text) {
   const ep = { scenes: [], characters: {} };
   const scenes = {}; const order = [];
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line || line.startsWith('#') || line.startsWith('//')) continue;
-    const m = line.match(/^\[(.*)\]$/);
-    if (!m) {
-      const h = line.match(/^(title|series|episode|op|ed|bgm)\s*:\s*(.+)$/i);
-      if (h) {
-        const k = h[1].toLowerCase(); const v = h[2].trim();
-        if (k === 'episode') ep.episode_number = parseInt(v.replace(/\D/g, ''), 10) || 1;
-        else if (k === 'op') ep.op_song = v; else if (k === 'ed') ep.ed_song = v;
-        else if (k === 'bgm') ep.bgm = v.split(',').map((s) => s.trim()).filter(Boolean);
-        else ep[k] = v;
-      }
-      continue;
-    }
-    let sceneKey = '1'; const e = {};
-    for (const f of splitFields(m[1])) {
-      const sm = f.match(/^scene\s*[:#]?\s*(\S+)$/i);
-      if (sm) { sceneKey = sm[1]; continue; }
-      const i = f.indexOf(':');
-      if (i < 0) continue;
-      const key = FIELD_ALIASES[f.slice(0, i).trim().toLowerCase().replace(/ /g, '_')];
-      if (key) e[key] = f.slice(i + 1).trim();
-    }
+  let sceneKey = '1'; let block = null; let last = null; const skipped = [];
+  const known = new Set(Object.keys(state.cast || {}).map((n) => n.toLowerCase()));
+  const NOTE_KEYS = /^(on[_ ]?screen|screen|board|whiteboard|visual|visuals|note|notes|direction|stage|stage[_ ]direction|scene[_ ]description|description|setting|location|shot[_ ]description|sfx|sound|music|duration|time|camera[_ ]angle)$/i;
+  const DIALOGUE_KEYS = /^(dialogue|dialog|line|text|speech|says|say|script|narration|voice[_ ]?over|vo|explanation|teacher|lecture)$/i;
+  const getScene = () => {
     if (!scenes[sceneKey]) { scenes[sceneKey] = { id: sceneKey, lines: [], actions: [] }; order.push(sceneKey); }
-    const sc = scenes[sceneKey];
+    return scenes[sceneKey];
+  };
+  const isVoiceId = (v) => /^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$/.test(String(v || '').trim());
+  const cleanText = (t) => unquote(String(t || '').replace(/^\*+|\*+$/g, '').replace(/^\s*[-–—]\s*/, '').trim());
+  const pushLine = (e) => {
+    const sc = getScene();
     if (e.bg) sc.bg = unquote(e.bg);
     if (e.particles) sc.particles = e.particles.toLowerCase();
     if (e.short) sc.short_worthy = truthy(e.short);
     if (e.transition) sc.transition = e.transition.toLowerCase();
-    const char = unquote(e.char || 'Narrator');
-    const ln = { char, expr: (e.expr || '').toLowerCase() || null, dialogue: unquote(e.dialogue || ''), actions: tags(e.action) };
-    ['voice', 'pitch', 'rate'].forEach((k) => { if (e[k]) ln[k] = e[k].trim(); });
+    const dialogue = cleanText(e.dialogue || '');
+    const char = unquote(e.char || (e._narr ? 'Narrator' : (last && !dialogue ? last.char : 'Narrator')));
+    const ln = { char, expr: (e.expr || '').toLowerCase() || null, dialogue, actions: tags(e.action) };
+    if (e.voice && isVoiceId(e.voice)) ln.voice = e.voice.trim();
+    ['pitch', 'rate'].forEach((k) => { if (e[k]) ln[k] = e[k].trim(); });
     if (e.pose) ln.pose = unquote(e.pose).toLowerCase().replace(/ /g, '_');
     if (e.shot) ln.shot = unquote(e.shot);
     if (e.move) ln.moves = tags(e.move);
-    if (e.pause) { const p = parseFloat(e.pause); if (!isNaN(p)) ln.pause = p; }
+    if (e.pause) { const pz = parseFloat(e.pause); if (!isNaN(pz)) ln.pause = pz; }
     sc.lines.push(ln);
     if (!isNarrator(char)) {
+      known.add(char.toLowerCase());
       const ch = ep.characters[char] = ep.characters[char] || {};
-      ['voice', 'pitch', 'rate'].forEach((k) => { if (e[k] && !ch[k]) ch[k] = e[k].trim(); });
+      if (e.voice && isVoiceId(e.voice) && !ch.voice) ch.voice = e.voice.trim();
+      ['pitch', 'rate'].forEach((k) => { if (e[k] && !ch[k]) ch[k] = e[k].trim(); });
       if (e.pos) ch.position = e.pos.toLowerCase();
       if (e.aura) ch.aura_color = e.aura.trim();
       if (e.flip) ch.flip = truthy(e.flip);
     }
+    last = ln;
+    return ln;
+  };
+  // a block/bracket without dialogue waits for the spoken text on the next line(s)
+  const flush = () => {
+    if (!block) return;
+    const b = block; block = null;
+    if (b.dialogue) pushLine(b);
+    else { const sc = getScene(); if (b.bg) sc.bg = unquote(b.bg); if (b.char && !isNarrator(b.char)) last = { char: unquote(b.char), _pending: b }; }
+  };
+  const speak = (txt) => {
+    txt = cleanText(txt);
+    if (!txt) return;
+    if (block) { block.dialogue = txt; flush(); return; }
+    if (last && last._pending) { const b = last._pending; b.dialogue = txt; pushLine(b); return; }
+    if (last) { pushLine({ char: last.char, expr: last.expr || '', voice: last.voice, dialogue: txt }); return; }
+    pushLine({ dialogue: txt, _narr: true });
+  };
+
+  for (const raw of text.split(/\r?\n/)) {
+    let line = raw.trim();
+    if (!line || line.startsWith('//') || /^[-=_*]{3,}$/.test(line)) continue;
+    line = line.replace(/^#+\s*/, '').replace(/^\*\*(.+?):?\*\*:?/, (m0, g) => (/:/.test(m0) ? `${g}:` : g)).replace(/^\*\*|\*\*$/g, '').trim();
+    if (!line) continue;
+    const m = line.match(/^\[(.*)\]$/);
+    if (m) {
+      flush();
+      const e = {};
+      for (const f of splitFields(m[1])) {
+        const sm = f.match(/^scene\s*[:#-]?\s*([\w.-]+)/i);
+        if (sm) { sceneKey = sm[1].replace(/^0+(?=\d)/, ''); continue; }
+        const i = f.indexOf(':');
+        if (i < 0) continue;
+        const rawKey = f.slice(0, i).trim().toLowerCase().replace(/ /g, '_');
+        const key = DIALOGUE_KEYS.test(rawKey) ? 'dialogue' : FIELD_ALIASES[rawKey];
+        if (rawKey === 'narration' || rawKey === 'voice_over' || rawKey === 'voiceover') e._narr = true;
+        if (key) e[key] = f.slice(i + 1).trim();
+      }
+      if (e.dialogue) pushLine(e);
+      else if (e.char) block = e;                       // spoken text follows on the next line(s)
+      else { const sc = getScene(); if (e.bg) sc.bg = unquote(e.bg); } // pure visual note: never spoken
+      continue;
+    }
+    const h = line.match(/^(title|series|episode|op|ed|bgm)\s*:\s*(.+)$/i);
+    if (h && !block) {
+      const k = h[1].toLowerCase(); const v = h[2].trim();
+      if (k === 'episode') ep.episode_number = parseInt(v.replace(/\D/g, ''), 10) || 1;
+      else if (k === 'op') ep.op_song = v; else if (k === 'ed') ep.ed_song = v;
+      else if (k === 'bgm') ep.bgm = v.split(',').map((x) => x.trim()).filter(Boolean);
+      else ep[k] = v;
+      continue;
+    }
+    const sh = line.match(/^scene\s*[:#-]?\s*([\w.-]+)\s*[:.\-–—]?\s*(.*)$/i);
+    if (sh && /^\d|^[ivx]+$/i.test(sh[1])) {
+      flush(); last = null;
+      sceneKey = sh[1].replace(/^0+(?=\d)/, '');
+      const sc0 = getScene();
+      if (sh[2] && !sc0.bg && !/^[|[]/.test(sh[2])) sc0.bg = cleanText(sh[2]).replace(/[:.]+$/, '');
+      continue;
+    }
+    const kv = line.match(/^([A-Za-z\u0900-\u097F][\w\u0900-\u097F .'-]{0,30}?)\s*(\(([^)]*)\))?\s*:\s*(.*)$/);
+    if (kv) {
+      const rawKey = kv[1].trim().toLowerCase().replace(/ /g, '_');
+      const val = kv[4].trim();
+      if (NOTE_KEYS.test(rawKey)) { if (/^(setting|location|scene_description)$/i.test(rawKey) && !getScene().bg) getScene().bg = val; continue; }
+      if (DIALOGUE_KEYS.test(rawKey)) {
+        const narr = /^(narration|voice_?over|vo)$/i.test(rawKey);
+        if (!block) block = narr ? { _narr: true } : (last && last._pending ? last._pending : (last ? { char: last.char, voice: last.voice } : {}));
+        if (val) { block.dialogue = val; flush(); }
+        continue;
+      }
+      const key = FIELD_ALIASES[rawKey];
+      if (key) {
+        if (key === 'char' && block && block.char) flush();
+        if (!block) block = {};
+        block[key] = val;
+        continue;
+      }
+      // "TSH: Hello students" or "TSH (smiling): ..." -> a spoken line by that speaker
+      const name = kv[1].trim();
+      if (val && (known.has(name.toLowerCase()) || isNarrator(name) || name.split(/\s+/).length <= 3)) {
+        flush();
+        const e = { char: isNarrator(name) ? 'Narrator' : name, dialogue: val };
+        if (kv[3]) e.expr = kv[3];
+        pushLine(e);
+        continue;
+      }
+    }
+    if (line.length > 1) speak(line); else skipped.push(line);
   }
-  ep.scenes = order.map((k) => scenes[k]);
+  flush();
+  ep.scenes = order.map((k) => scenes[k]).filter((sc) => sc.lines.length);
+  ep._skipped = skipped;
   return ep;
 }
 
@@ -505,6 +592,9 @@ function lineSeconds(text, rate = '+0%') {
 function validate(ep) {
   const errors = []; const warnings = []; const info = [];
   if (!ep.scenes.length) errors.push('No scenes found. Each line must look like [Scene 1 | BG: ... | Char: ... | Dialogue: "..."]');
+  const spoken = ep.scenes.reduce((n, sc) => n + (sc.lines || []).filter((l) => (l.dialogue || '').trim()).length, 0);
+  if (ep.scenes.length && !spoken) errors.push('No spoken text found in the script - the video would be silent. Put the words after "Dialogue:" or on the line below the [ ... ] line.');
+  if ((ep._skipped || []).length) warnings.push(`${ep._skipped.length} line(s) were not understood and skipped: ${ep._skipped.slice(0, 3).join(' / ')}`);
   const bgNames = new Set(state.assets.backgrounds.map((b) => stem(b.name).toLowerCase()));
   const charImgs = new Set(state.assets.characters.map((b) => stem(b.name).toLowerCase()));
   const allImgs = new Set([...bgNames, ...charImgs]);

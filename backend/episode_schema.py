@@ -27,6 +27,67 @@ HINDI_VOICES = [("hi-IN-MadhurNeural", "+0Hz"), ("hi-IN-SwaraNeural", "+0Hz"), (
 DEVANAGARI = re.compile(r"[\u0900-\u097F]")
 
 
+EXPR_WORDS = [
+    ("shocked", ("shock", "surpris", "amaz", "stunn", "scared", "fear", "gasp", "चौंक", "हैरान")),
+    ("angry", ("angry", "anger", "furious", "frustrat", "annoy", "rage", "irritat", "गुस्स")),
+    ("smirk", ("smirk", "sly", "teas", "sarcas", "mischiev", "wink", "cocky")),
+    ("happy", ("happy", "smil", "laugh", "cheer", "excit", "joy", "friendly", "warm", "enthusias", "energetic", "confident",
+               "proud", "grin", "खुश", "हँस", "हंस")),
+]
+MOVE_WORDS = [
+    ("enter_left", ("enter", "walks in", "comes in", "arriv")), ("exit_right", ("exit", "leaves", "walks out", "walks away")),
+    ("walk_right", ("walk", "moves to", "steps", "paces")), ("jump", ("jump", "leap")), ("dash", ("run", "rush", "dash")),
+    ("nod", ("nod", "agree")), ("shake_head", ("shake", "shakes head", "disagree")), ("lean_in", ("point", "lean", "gestur", "explain")),
+    ("bounce", ("laugh", "celebrat", "excited", "cheer")), ("recoil", ("recoil", "step back", "flinch", "shock")),
+    ("turn", ("turn", "faces")), ("tilt", ("tilt", "think", "wonder", "ponder")), ("power_up", ("power", "aura")),
+    ("attack", ("attack", "punch", "strike", "slash", "hits")), ("dodge", ("dodge", "evade")),
+]
+VOICE_ID = re.compile(r"^[a-z]{2,3}-[A-Z]{2}-[A-Za-z]+Neural$")
+
+
+def map_expression(expr: str) -> str:
+    e = (expr or "").strip().lower()
+    if e in EXPRESSIONS:
+        return e
+    for name, words in EXPR_WORDS:
+        if any(w in e for w in words):
+            return name
+    return "neutral"
+
+
+def map_move(desc: str) -> str:
+    d = (desc or "").strip().lower()
+    if d in MOVES:
+        return d
+    d = d.replace("_", " ")
+    for name, words in MOVE_WORDS:
+        if any(w in d for w in words):
+            return name
+    return ""
+
+
+def split_long_dialogue(text: str, max_words: int = 26) -> List[str]:
+    """Lecture paragraphs -> sentence-sized lines, so each subtitle fits on screen."""
+    if len(text.split()) <= max_words:
+        return [text]
+    parts = [p.strip() for p in re.split(r"(?<=[.!?।॥])\s+", text) if p.strip()]
+    out: List[str] = []
+    for part in parts:
+        words = part.split()
+        while len(words) > max_words:  # very long sentence: cut at a comma near the middle, else at max_words
+            chunk = " ".join(words[:max_words])
+            cut = chunk.rfind(",")
+            n = len(chunk[:cut].split()) if cut > len(chunk) // 3 else max_words
+            out.append(" ".join(words[:n]))
+            words = words[n:]
+        if words:
+            if out and len(out[-1].split()) + len(words) <= max_words // 2:
+                out[-1] = out[-1] + " " + " ".join(words)
+            else:
+                out.append(" ".join(words))
+    return out or [text]
+
+
 def is_hindi_text(text: str) -> bool:
     return bool(DEVANAGARI.search(text or ""))
 
@@ -235,8 +296,7 @@ def normalize_episode(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
             char = str(ln.get("char") or ln.get("character") or "Narrator").strip()
             expr = (ln.get("expr") or ln.get("expression") or "").strip().lower() or None
             if expr and expr not in EXPRESSIONS:
-                warnings.append(f"Scene {sc.get('id', i + 1)} line {j + 1}: unknown expression '{expr}', using neutral")
-                expr = "neutral"
+                expr = map_expression(expr)  # "friendly and confident" -> happy
             acts = ln.get("actions") or ln.get("action") or []
             acts = _tags(",".join(acts)) if isinstance(acts, list) else _tags(str(acts))
             bad = [a for a in acts if a not in ACTION_TAGS]
@@ -249,17 +309,25 @@ def normalize_episode(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
             for k in ("voice", "pitch", "rate"):
                 if ln.get(k):
                     out[k] = str(ln[k]).strip()
+            if out.get("voice") and not VOICE_ID.match(out["voice"]):
+                out.pop("voice")  # a description like "Clear, energetic teaching voice" -> use the cast voice
             if ln.get("pose"):
                 out["pose"] = str(ln["pose"]).strip().lower().replace(" ", "_")
             if ln.get("shot"):
                 out["shot"] = str(ln["shot"]).strip()
             mv = ln.get("moves") or ln.get("move") or []
             mv = _tags(",".join(mv)) if isinstance(mv, list) else _tags(str(mv))
-            bad_mv = [m for m in mv if m not in MOVES]
-            if bad_mv:
-                warnings.append(f"Scene {sc.get('id', i + 1)} line {j + 1}: unknown move(s) {bad_mv} ignored")
-            out["moves"] = [m for m in mv if m in MOVES]
-            lines_out.append(out)
+            out["moves"] = [x for x in dict.fromkeys(map_move(m) for m in mv) if x]  # free-text actions -> moves
+            chunks = split_long_dialogue(dialogue) if dialogue else [dialogue]
+            for ci, chunk in enumerate(chunks):
+                part = dict(out, dialogue=chunk)
+                if ci:
+                    part["moves"] = []
+                    part.pop("pose", None)
+                    part.pop("shot", None)
+                if ci < len(chunks) - 1:
+                    part["pause"] = 0.25
+                lines_out.append(part)
             if not is_narrator(char) and char not in chars_in:
                 chars_in[char] = {}
             if not is_narrator(char) and out.get("voice") and not chars_in[char].get("voice"):
@@ -275,7 +343,7 @@ def normalize_episode(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
         ep["scenes"].append({
             "id": len(ep["scenes"]) + 1,
             "label": str(sc.get("id", i + 1)),
-            "bg": str(sc.get("bg") or "default"),
+            "bg": str(sc.get("bg") or (ep["scenes"][-1]["bg"] if ep["scenes"] else "default")),  # no BG: keep the last one
             "particles": particles,
             "actions": sorted(a for a in scene_actions if a in ACTION_TAGS),
             "short_worthy": bool(sc.get("short_worthy", False)) or bool(all_acts & SHORT_TAGS),
@@ -298,6 +366,8 @@ def normalize_episode(raw: Dict[str, Any]) -> Tuple[Dict[str, Any], List[str]]:
     hindi_cycle = 0
     for name, cfg in chars_in.items():
         cfg = dict(cfg or {})
+        if cfg.get("voice") and not VOICE_ID.match(str(cfg["voice"]).strip()):
+            cfg.pop("voice")
         if name in hindi_speakers and not speaks_hindi(cfg.get("voice", "")):
             if cfg.get("voice"):
                 warnings.append(f"Character '{name}' speaks Hindi but {cfg['voice']} is not a Hindi voice; switched")

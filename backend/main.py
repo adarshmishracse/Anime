@@ -13,6 +13,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import shutil
 import sys
 import tempfile
@@ -77,6 +78,20 @@ def auto_assign_assets(episode: Dict[str, Any], assets) -> None:
         p = free_chars.pop(0)
         cfg["image"] = p.stem
         log.warning("No image named '%s': using uploaded %s (rename it to %s.png to choose yourself)", name, p.name, name)
+
+    # free-text backgrounds ("Classroom with a large whiteboard") -> an uploaded image named by a keyword in it
+    def words(t: str) -> set:
+        return {w for w in re.split(r"[^a-z0-9\u0900-\u097f]+", t.lower()) if len(w) > 2}
+
+    for sc in episode["scenes"]:
+        if assets.find_image(sc["bg"]):
+            continue
+        sw = words(sc["bg"])
+        hits = [p for p in sorted(assets.kind_files["backgrounds"], key=lambda p: p.name.lower())
+                if words(p.stem) and words(p.stem) <= sw]
+        if hits:
+            log.info("Background '%s' -> %s", sc["bg"], hits[0].name)
+            sc["bg"] = hits[0].stem
 
     bg_names = []
     for sc in episode["scenes"]:
