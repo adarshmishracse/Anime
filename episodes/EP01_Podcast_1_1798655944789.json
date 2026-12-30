@@ -1,0 +1,731 @@
+{
+ "title": "Podcast 1",
+ "series": "Comedy video",
+ "episode_number": 1,
+ "op_song": null,
+ "ed_song": null,
+ "bgm": [],
+ "bgm_volume_db": -22,
+ "settings": {
+  "letterbox": true,
+  "subtitles": true,
+  "shorts_count": "0",
+  "default_particles": "none"
+ },
+ "characters": {
+  "Chintu": {
+   "voice": "hi-IN-MadhurNeural",
+   "pitch": "+0Hz",
+   "rate": "+0%",
+   "position": "auto",
+   "flip": false,
+   "aura_color": "#ffb347"
+  },
+  "Bunty": {
+   "voice": "hi-IN-MadhurNeural",
+   "pitch": "+0Hz",
+   "rate": "+1%",
+   "position": "auto",
+   "flip": false,
+   "aura_color": "#ffb347"
+  }
+ },
+ "scenes": [
+  {
+   "id": "1",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "नमस्कार दोस्तों! स्वागत है आपका NXRA के इस खास पॉडकास्ट में।",
+     "actions": [],
+     "voice": "hi-IN-MadhurNeural",
+     "moves": [
+      "enter_left"
+     ]
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "और आज हम एक ऐसे मुद्दे पर बात करने वाले हैं जो हर घर की कहानी है।",
+     "actions": [],
+     "voice": "hi-IN-MadhurNeural",
+     "moves": [
+      "enter_right"
+     ]
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "आजकल इंसान अपनी जिंदगी जीने से ज्यादा उसे रिकॉर्ड करने में लगा है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "बिल्कुल! लोग खाना खाने से पहले उसकी फोटो खाते हैं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "भाई, कुछ लोग तो चाय ठंडी होने तक Instagram पर पोस्ट कर देते हैं।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "और फिर caption लिखते हैं, Living my best life!",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "भाई, सबसे पहले बता तेरी best life कहाँ चल रही है?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "मेरी तो EMI और रिचार्ज के बीच चल रही है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "दोस्तों, आप भी ऐसे लोगों को जानते होंगे।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "Comment में बताना, आपका सबसे ज्यादा दिखावा करने वाला दोस्त कौन है?",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "2",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "चल भाई, पहला सवाल है कि लोग फोन इतना ज्यादा क्यों चलाते हैं?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "क्योंकि फोन में दुनिया की सारी खुशियाँ मिलती हैं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "अच्छा! तो तेरी जिंदगी में खुशी फोन से ही आती है?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "हाँ भाई, खासकर जब किसी का मैसेज आता है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "किसका मैसेज?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "neutral",
+     "dialogue": "बैंक का! Salary आई हो तो खुशी दोगुनी हो जाती है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "और जब बैंक का मैसेज आता है कि बैलेंस कम है?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "angry",
+     "dialogue": "तब फोन को दीवार पर मारने का मन करता है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "सच बताओ, सुबह उठते ही सबसे पहले क्या देखते हो?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "फोन!",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "मम्मी-पापा का चेहरा नहीं देखते?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "उनका चेहरा तो पूरे दिन देखना पड़ता है।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "3",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "अब बात करते हैं Instagram और Reels की।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "भाई, एक Reel देखने बैठो तो पता ही नहीं चलता कब एक घंटा निकल गया।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "एक घंटा? मेरे दोस्त का तो पूरा दिन निकल जाता है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "वो दोस्त नहीं, Instagram का कर्मचारी है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "और Salary भी नहीं मिलती!",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "neutral",
+     "dialogue": "उल्टा इंटरनेट का बिल अलग भरना पड़ता है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "एक सवाल दर्शकों से, रोज कितने घंटे Reels देखते हो?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "सच-सच बताना, यहाँ कोई तुम्हारा फोन चेक नहीं कर रहा।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "हालाँकि तुम्हारी मम्मी को सब पता होता है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "मम्मी को तो ये भी पता होता है कि फोन में क्या चल रहा है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "मम्मी की नजर से NASA भी नहीं बच सकता।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "सही कहा, मम्मी का नेटवर्क सबसे तेज है।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "4",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "एक और बीमारी है, सोशल मीडिया पर अमीर दिखने की।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "हाँ भाई, किराया देने के पैसे नहीं, लेकिन फोटो Dubai की।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "और फोटो के नीचे लिखा होता है, Luxury is a lifestyle!",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "भाई, Luxury तो है, बस पैसे किसी और के हैं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "एक दोस्त ने तो होटल में जाकर सिर्फ पानी की फोटो खींची थी।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "फिर क्या हुआ?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "Caption था, Weekend luxury dinner!",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "भाई, पानी भी आजकल अमीरों वाला पीना पड़ता है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "तुम्हारे आसपास भी ऐसा कोई है?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "जिसकी जेब खाली है लेकिन Instagram भरा हुआ है?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "उसको ये पॉडकास्ट भेज देना, शायद कुछ समझ जाए।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "लेकिन भेजना ऐसे कि दोस्ती भी बची रहे।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "5",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "अब सबसे बड़ा सवाल, सोशल मीडिया से जिंदगी बेहतर हुई या खराब?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "neutral",
+     "dialogue": "देख भाई, फायदा भी है और नुकसान भी।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "फायदा क्या है?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "दुनिया की जानकारी मिलती है, नए लोग मिलते हैं और काम भी मिलता है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "और नुकसान?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "angry",
+     "dialogue": "दूसरों की जिंदगी देखकर अपनी जिंदगी से नफरत होने लगती है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "मतलब किसी की फोटो देखकर खुद को असफल समझने लगते हैं?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "neutral",
+     "dialogue": "बिल्कुल, जबकि तुम्हें उसकी असली जिंदगी का कुछ पता नहीं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "हो सकता है फोटो के पीछे उसकी भी बहुत परेशानियाँ हों।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "सही बात है, हर मुस्कुराता चेहरा खुश नहीं होता।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "इसलिए अपनी जिंदगी की तुलना दूसरों की पोस्ट से मत करो।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "और अपनी EMI की तुलना किसी की Lamborghini से बिल्कुल मत करना।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "6",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "चल अब एक छोटा सा गेम खेलते हैं।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "भाई, पॉडकास्ट में गेम भी होगा?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "हाँ, गेम का नाम है सच बोल या बेइज्जती सह।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "ये कैसा गेम है भाई?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "पिछले हफ्ते फोन कितनी बार चेक किया था?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "neutral",
+     "dialogue": "लगभग पचास बार।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "shocked",
+     "dialogue": "और स्क्रीन टाइम कितना था?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "वो मत पूछ, फोन ने खुद छुट्टी माँग ली थी।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "अब अगला सवाल, कभी फोन लेकर टॉयलेट गए हो?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "भाई, ये सवाल पूछने की जरूरत है क्या?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "मतलब गए हो!",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "और कभी-कभी फोन लेकर अंदर जाकर चार्जिंग भी खत्म कर देता हूँ।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "7",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "एक बात और, लोग आजकल अकेले रहने से भी डरते हैं।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "अकेले रहने से क्यों डरेंगे?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "क्योंकि फोन बंद हुआ तो खुद से बात करनी पड़ेगी।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "भाई, खुद से बात करना तो मेरी पुरानी आदत है।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "हाँ, क्योंकि दूसरे लोग तुझसे बात नहीं करते।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "angry",
+     "dialogue": "पॉडकास्ट कर रहा है या मेरी शादी तुड़वा रहा है?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "लेकिन सच में, कभी बिना फोन के बैठकर देखना।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "neutral",
+     "dialogue": "शुरुआत में अजीब लगेगा, लेकिन दिमाग को आराम मिलेगा।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "दोस्तों के साथ बैठो तो उनकी बातें भी सुनो।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "और हर पाँच मिनट में फोन मत निकालो।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "वरना दोस्त सोचेंगे कि हमसे मिलने आया है या फोन चार्ज करने?",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "बात तो सही है भाई।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "8",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "अब एक चैलेंज देते हैं NXRA के सभी दर्शकों को।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "अगले चौबीस घंटे Reels कम देखनी हैं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "और रोज कम से कम एक घंटा अपने लिए निकालना है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "लेकिन भाई, इस चैलेंज को कौन पूरा करेगा?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "जो पूरा करेगा वो कमेंट में लिखेगा, Challenge Accepted!",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "shocked",
+     "dialogue": "और जो पूरा नहीं करेगा?",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "smirk",
+     "dialogue": "वो कम से कम ये बहाना तो नहीं बनाएगा कि समय नहीं मिला।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "क्योंकि समय तो सबके पास है, बस प्राथमिकताएँ अलग हैं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "और याद रखना, फोन तुम्हारे हाथ में होना चाहिए।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "तुम्हारी पूरी जिंदगी फोन के हाथ में नहीं।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "आज की बातों में सबसे जरूरी बात यही थी।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "और हाँ, ये वीडियो देखने के बाद दोबारा Reel मत चलाने लगना।",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  },
+  {
+   "id": "9",
+   "lines": [
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "तो दोस्तों, आज के पॉडकास्ट में इतना ही।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "अगर आपको हमारी बातें अच्छी लगीं तो वीडियो शेयर जरूर करना।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "neutral",
+     "dialogue": "और कमेंट में बताना कि आपका स्क्रीन टाइम कितना है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "लेकिन स्क्रीन टाइम देखकर खुद से शर्मिंदा मत होना।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "क्योंकि बदलाव की शुरुआत आज से हो सकती है।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "मिलते हैं अगले पॉडकास्ट में एक नए मुद्दे के साथ।",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "तब तक अपना ख्याल रखिए और हँसते रहिए।",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "smirk",
+     "dialogue": "और फोन को थोड़ा आराम भी दे दीजिए!",
+     "actions": []
+    },
+    {
+     "char": "Chintu",
+     "expr": "happy",
+     "dialogue": "आप देख रहे थे NXRA!",
+     "actions": []
+    },
+    {
+     "char": "Bunty",
+     "expr": "happy",
+     "dialogue": "जहाँ बातें भी होती हैं और बेइज्जती भी मुफ्त मिलती है!",
+     "actions": []
+    }
+   ],
+   "actions": [],
+   "bg": "Room_BG"
+  }
+ ],
+ "created_at": "2026-12-30T18:39:04.786Z"
+}
